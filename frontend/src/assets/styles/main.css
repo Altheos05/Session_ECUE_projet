@@ -1,0 +1,322 @@
+/* Styles principaux - Budget Participatif Municipal */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Variables CSS personnalisées */
+:root {
+  --color-municipal-primary: #0ea5e9;
+  --color-municipal-secondary: #0284c7;
+  --color-budget-disponible: #10b981;
+  --color-budget-utilise: #f59e0b;
+  --color-budget-depasse: #ef4444;
+  --color-statut-soumis: #3b82f6;
+  --color-statut-verification: #f59e0b;
+  --color-statut-valide: #10b981;
+  --color-statut-refuse: #ef4444;
+  --sidebar-width: 280px;
+  --navbar-height: 70px;
+}
+
+/* Base styles */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  color: #374151;
+  background-color: #f9fafb;
+}
+
+/* Layout principal */
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  margin-left: 0;
+  transition: margin-left 0.3s ease;
+}
+
+.main-content.with-sidebar {
+  margin-left: var(--sidebar-width);
+}
+
+/* Sidebar styles */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%);
+  color: white;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.sidebar.active {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav {
+  padding: 1rem 0;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  text-decoration: none;
+}
+
+.sidebar-nav-item.active {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+  border-left-color: #60a5fa;
+}
+
+.sidebar-nav-item i {
+  margin-right: 0.75rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* Navbar styles */
+.navbar-custom {
+  height: var(--navbar-height);
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.navbar-brand-custom {
+  font-weight: 700;
+  color: var(--color-municipal-primary) !important;
+  font-size: 1.25rem;
+}
+
+/* Cards et composants */
+.card-custom {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.card-custom:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.card-projet {
+  border-left: 4px solid var(--color-statut-soumis);
+}
+
+.card-projet.valide {
+  border-left-color: var(--color-statut-valide);
+}
+
+.card-projet.refuse {
+  border-left-color: var(--color-statut-refuse);
+}
+
+.card-projet.en-verification {
+  border-left-color: var(--color-statut-verification);
+}
+
+/* Budget meter */
+.budget-meter {
+  height: 20px;
+  background-color: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.budget-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-budget-disponible) 0%, var(--color-budget-utilise) 100%);
+  border-radius: 10px;
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.budget-meter-fill.danger {
+  background: linear-gradient(90deg, var(--color-budget-utilise) 0%, var(--color-budget-depasse) 100%);
+}
+
+/* Badges de statut */
+.badge-statut {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.badge-soumis {
+  background-color: var(--color-statut-soumis);
+  color: white;
+}
+
+.badge-verification {
+  background-color: var(--color-statut-verification);
+  color: white;
+}
+
+.badge-valide {
+  background-color: var(--color-statut-valide);
+  color: white;
+}
+
+.badge-refuse {
+  background-color: var(--color-statut-refuse);
+  color: white;
+}
+
+/* Boutons personnalisés */
+.btn-municipal {
+  background-color: var(--color-municipal-primary);
+  border-color: var(--color-municipal-primary);
+  color: white;
+  font-weight: 500;
+  padding: 0.5rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-municipal:hover {
+  background-color: var(--color-municipal-secondary);
+  border-color: var(--color-municipal-secondary);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.btn-vote {
+  background-color: var(--color-budget-disponible);
+  border-color: var(--color-budget-disponible);
+  color: white;
+}
+
+.btn-vote:hover {
+  background-color: #059669;
+  border-color: #059669;
+  color: white;
+}
+
+.btn-vote:disabled {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    transform: translateY(20px); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0); 
+    opacity: 1; 
+  }
+}
+
+/* Notifications */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1050;
+  min-width: 300px;
+  max-width: 400px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-content.with-sidebar {
+    margin-left: 0;
+  }
+  
+  .sidebar {
+    width: 100%;
+  }
+  
+  .main-content {
+    padding: 1rem;
+  }
+}
+
+/* Utilitaires */
+.text-fcfa {
+  font-weight: 600;
+  color: var(--color-municipal-primary);
+}
+
+.bg-pattern {
+  background-image: 
+    radial-gradient(circle at 1px 1px, rgba(14, 165, 233, 0.1) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Loading states */
+.loading-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

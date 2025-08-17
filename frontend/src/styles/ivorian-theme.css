@@ -1,0 +1,231 @@
+/* Palette de couleurs inspirée du drapeau ivoirien pour Budget Participatif Municipal */
+
+:root {
+  /* Couleurs principales - Drapeau de Côte d'Ivoire */
+  --color-orange-ci: oklch(0.75 0.15 45);
+  --color-orange-ci-light: oklch(0.85 0.12 45);
+  --color-orange-ci-dark: oklch(0.65 0.18 45);
+  --color-vert-ci: oklch(0.65 0.15 145);
+  --color-vert-ci-light: oklch(0.75 0.12 145);
+  --color-vert-ci-dark: oklch(0.55 0.18 145);
+  --color-blanc-ci: oklch(0.98 0.01 0);
+  --color-blanc-ci-soft: oklch(0.95 0.01 0);
+
+  /* Couleurs claires pour le thème light */
+  --color-light-bg: oklch(0.98 0.005 45);
+  --color-light-card: oklch(0.99 0.002 0);
+  --color-light-border: oklch(0.92 0.005 45);
+  --color-light-text: oklch(0.25 0.02 30);
+  --color-light-text-soft: oklch(0.45 0.02 30);
+
+  /* Ombres et effets */
+  --shadow-orange: 0 4px 20px oklch(0.75 0.15 45 / 0.25);
+  --shadow-orange-hover: 0 8px 30px oklch(0.75 0.15 45 / 0.4);
+  --shadow-vert: 0 4px 20px oklch(0.65 0.15 145 / 0.25);
+  --shadow-vert-hover: 0 8px 30px oklch(0.65 0.15 145 / 0.4);
+}
+
+/* Classes utilitaires pour les couleurs */
+.orange-ci { color: var(--color-orange-ci); }
+.vert-ci { color: var(--color-vert-ci); }
+.light-text { color: var(--color-light-text); }
+.light-text-soft { color: var(--color-light-text-soft); }
+.bg-light-bg { background-color: var(--color-light-bg); }
+.light-card { 
+  background-color: var(--color-light-card);
+  border: 1px solid var(--color-light-border);
+}
+.border-light-border { border-color: var(--color-light-border); }
+
+/* Gradients */
+.text-gradient-ci {
+  background: linear-gradient(135deg, var(--color-orange-ci), var(--color-vert-ci));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-orange {
+  background: linear-gradient(135deg, var(--color-orange-ci), var(--color-orange-ci-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-vert {
+  background: linear-gradient(135deg, var(--color-vert-ci), var(--color-vert-ci-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Boutons */
+.btn-primary-orange {
+  background: linear-gradient(135deg, var(--color-orange-ci), var(--color-orange-ci-dark));
+  color: white;
+  border: none;
+  box-shadow: var(--shadow-orange);
+  transition: all 0.3s ease;
+}
+
+.btn-primary-orange:hover {
+  box-shadow: var(--shadow-orange-hover);
+  transform: translateY(-2px);
+}
+
+.btn-outline-orange {
+  background: transparent;
+  color: var(--color-orange-ci);
+  border: 2px solid var(--color-orange-ci);
+  transition: all 0.3s ease;
+}
+
+.btn-outline-orange:hover {
+  background: var(--color-orange-ci);
+  color: white;
+  box-shadow: var(--shadow-orange);
+}
+
+/* Cards et composants spéciaux */
+.stat-card-ci {
+  background: var(--color-light-card);
+  border: 1px solid var(--color-light-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.stat-card-ci:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-orange);
+}
+
+.stat-number-ci {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label-ci {
+  color: var(--color-light-text-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.projet-card-ci {
+  border-left: 4px solid var(--color-orange-ci);
+  transition: all 0.3s ease;
+}
+
+.projet-card-ci:hover {
+  border-left-color: var(--color-vert-ci);
+  box-shadow: var(--shadow-vert);
+}
+
+.badge-ci {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+/* Animations */
+@keyframes float-animation {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes slide-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes slide-right {
+  0% {
+    opacity: 0;
+    transform: translateX(100px) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes animate-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Classes d'animation */
+.float-animation { animation: float-animation 3s ease-in-out infinite; }
+.slide-left { animation: slide-left 0.8s ease-out forwards; }
+.slide-right { animation: slide-right 0.8s ease-out forwards; }
+.zoom-in { animation: zoom-in 0.6s ease-out forwards; }
+.animate-slide-in { animation: animate-slide-in 0.6s ease-out forwards; }
+
+/* Délais d'animation pour les éléments */
+.image-1 { animation-delay: 0.2s; }
+.image-2 { animation-delay: 0.4s; }
+.image-3 { animation-delay: 0.6s; }
+.image-4 { animation-delay: 0.8s; }
+
+.shape-1 { animation-delay: 1s; }
+
+/* Animations pour les titres */
+.title-anim {
+  opacity: 0;
+  animation: animate-slide-in 0.8s ease-out 0.3s forwards;
+}
+
+.animate_content {
+  opacity: 0;
+  animation: animate-slide-in 0.8s ease-out 0.5s forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stat-number-ci {
+    font-size: 1.5rem;
+  }
+  
+  .title.creative {
+    font-size: 3rem !important;
+  }
+}
+
+/* Utilitaires Tailwind personnalisés */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Thème light par défaut */
+.light-theme {
+  background-color: var(--color-light-bg);
+  color: var(--color-light-text);
+}

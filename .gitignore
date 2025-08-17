@@ -1,0 +1,36 @@
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.cache/
+frontend/.env
+frontend/.env.*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# OS
+Desktop.ini
+
+# Backend / PHP
+backend/vendor/
+backend/storage/
+backend/.env
+backend/.env.*
+
+# Builds / Coverage
+coverage/
+.dist/
+.build/
+
+# Misc
+*.local

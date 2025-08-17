@@ -1,0 +1,533 @@
+/* ============================================================================
+   CADRES CONTOURNÉS AVEC IMAGES - BUDGET PARTICIPATIF MUNICIPAL
+   Images avec bordures stylisées, effets de survol, masques créatifs
+   ============================================================================ */
+
+/* ============================================================================
+   CADRES DE BASE AVEC CONTOURS
+   ============================================================================ */
+
+.image-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-normal);
+}
+
+.image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-normal);
+}
+
+.image-frame:hover img {
+  transform: scale(1.05);
+}
+
+/* Cadre avec bordure dégradé */
+.image-frame-gradient {
+  padding: 4px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-xl);
+  position: relative;
+}
+
+.image-frame-gradient .image-content {
+  background: white;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Cadre avec effet glassmorphism */
+.image-frame-glass {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-xl);
+  padding: var(--space-sm);
+  box-shadow: var(--shadow-lg);
+}
+
+.image-frame-glass .image-content {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* Cadre avec effet neumorphism */
+.image-frame-neuro {
+  background: #f0f0f3;
+  border-radius: var(--radius-xl);
+  padding: var(--space-md);
+  box-shadow: 
+    20px 20px 60px #bebebe,
+    -20px -20px 60px #ffffff;
+  transition: all var(--transition-normal);
+}
+
+.image-frame-neuro:hover {
+  box-shadow: 
+    inset 10px 10px 30px #bebebe,
+    inset -10px -10px 30px #ffffff;
+}
+
+.image-frame-neuro .image-content {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 
+    inset 5px 5px 15px #bebebe,
+    inset -5px -5px 15px #ffffff;
+}
+
+/* ============================================================================
+   FORMES CRÉATIVES POUR LES CADRES
+   ============================================================================ */
+
+/* Cadre hexagonal */
+.image-frame-hexagon {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  margin: 50px auto;
+}
+
+.image-frame-hexagon .image-content {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: all var(--transition-normal);
+}
+
+.image-frame-hexagon:hover .image-content {
+  clip-path: polygon(45% 5%, 95% 20%, 95% 80%, 45% 95%, 5% 80%, 5% 20%);
+}
+
+/* Cadre circulaire avec bordure animée */
+.image-frame-circle {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  position: relative;
+  background: conic-gradient(var(--orange-ci), var(--vert-ci), var(--orange-ci));
+  padding: 4px;
+  animation: rotate 3s linear infinite;
+}
+
+.image-frame-circle .image-content {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: white;
+  padding: 2px;
+}
+
+.image-frame-circle .image-content img {
+  border-radius: 50%;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Cadre en losange */
+.image-frame-diamond {
+  width: 200px;
+  height: 200px;
+  transform: rotate(45deg);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--orange-ci);
+}
+
+.image-frame-diamond .image-content {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-45deg) scale(1.4);
+  transform-origin: center;
+}
+
+/* ============================================================================
+   CADRES AVEC OVERLAYS ET EFFETS
+   ============================================================================ */
+
+/* Cadre avec overlay dégradé */
+.image-frame-overlay {
+  position: relative;
+}
+
+.image-frame-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 140, 0, 0.3) 0%,
+    rgba(34, 139, 34, 0.3) 100%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.image-frame-overlay:hover::after {
+  opacity: 1;
+}
+
+/* Cadre avec effet de zoom */
+.image-frame-zoom {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.image-frame-zoom img {
+  transition: transform var(--transition-slow);
+}
+
+.image-frame-zoom:hover img {
+  transform: scale(1.2);
+}
+
+/* Cadre avec bordure lumineuse */
+.image-frame-glow {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.image-frame-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-lg);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.image-frame-glow:hover::before {
+  opacity: 1;
+  box-shadow: 0 0 30px rgba(255, 140, 0, 0.5);
+}
+
+/* ============================================================================
+   CADRES POUR PROJETS ET CARDS
+   ============================================================================ */
+
+/* Cadre de projet avec image de fond */
+.project-image-frame {
+  height: 250px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.project-image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-normal);
+}
+
+.project-image-frame:hover img {
+  transform: scale(1.1);
+}
+
+.project-image-frame::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.project-image-overlay {
+  position: absolute;
+  bottom: var(--space-lg);
+  left: var(--space-lg);
+  right: var(--space-lg);
+  color: white;
+  z-index: 2;
+}
+
+/* Cadre avatar avec bordure personnalisée */
+.avatar-frame {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  padding: 3px;
+  display: inline-block;
+}
+
+.avatar-frame .avatar-content {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: white;
+  padding: 2px;
+}
+
+.avatar-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Cadre avec badge de statut */
+.avatar-frame-status {
+  position: relative;
+}
+
+.avatar-frame-status::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--success);
+  border: 2px solid white;
+}
+
+.avatar-frame-status.offline::after {
+  background: var(--gray-400);
+}
+
+.avatar-frame-status.busy::after {
+  background: var(--warning);
+}
+
+/* ============================================================================
+   GALERIES D'IMAGES AVEC CADRES
+   ============================================================================ */
+
+.image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-lg);
+}
+
+.gallery-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.gallery-item:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-normal);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.1);
+}
+
+/* Overlay avec informations */
+.gallery-item-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  color: white;
+  padding: var(--space-lg);
+  transform: translateY(100%);
+  transition: transform var(--transition-normal);
+}
+
+.gallery-item:hover .gallery-item-overlay {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   CADRES AVEC PATTERNS IVOIRIENS
+   ============================================================================ */
+
+.image-frame-kente {
+  position: relative;
+  padding: var(--space-md);
+  background: 
+    linear-gradient(45deg, var(--orange-ci) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--orange-ci) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--vert-ci) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--vert-ci) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  border-radius: var(--radius-xl);
+}
+
+.image-frame-kente .image-content {
+  background: white;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.image-frame-tribal {
+  position: relative;
+  border: 4px solid transparent;
+  border-radius: var(--radius-xl);
+  background: 
+    linear-gradient(white, white) padding-box,
+    var(--gradient-primary) border-box;
+}
+
+.image-frame-tribal::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  background: 
+    radial-gradient(circle at 25% 25%, var(--orange-ci-200) 2px, transparent 2px),
+    radial-gradient(circle at 75% 75%, var(--vert-ci-200) 2px, transparent 2px);
+  background-size: 30px 30px;
+  border-radius: var(--radius-2xl);
+  z-index: -1;
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN POUR LES CADRES
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  .image-frame-hexagon,
+  .image-frame-diamond {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .image-frame-circle {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .project-image-frame {
+    height: 200px;
+  }
+  
+  .avatar-frame {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .image-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+/* ============================================================================
+   ANIMATIONS SPÉCIALES POUR LES CADRES
+   ============================================================================ */
+
+@keyframes frame-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 140, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 140, 0, 0.6);
+  }
+}
+
+.image-frame-pulse {
+  animation: frame-pulse 2s ease-in-out infinite;
+}
+
+@keyframes frame-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.image-frame-float {
+  animation: frame-float 3s ease-in-out infinite;
+}
+
+/* Effet de révélation progressive */
+@keyframes reveal-frame {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+
+.image-frame-reveal {
+  animation: reveal-frame 1s ease-out;
+}
+
+/* ============================================================================
+   ACCESSIBILITÉ POUR LES CADRES
+   ============================================================================ */
+
+.image-frame:focus-visible {
+  outline: 3px solid var(--orange-ci);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-frame-circle {
+    animation: none;
+  }
+  
+  .image-frame-pulse,
+  .image-frame-float,
+  .image-frame-reveal {
+    animation: none;
+  }
+  
+  .image-frame img,
+  .gallery-item img {
+    transition: none;
+  }
+}
+
+/* Mode sombre */
+@media (prefers-color-scheme: dark) {
+  .image-frame-neuro {
+    background: #2a2a2a;
+    box-shadow: 
+      20px 20px 60px #1a1a1a,
+      -20px -20px 60px #3a3a3a;
+  }
+  
+  .image-frame-glass {
+    background: rgba(0, 0, 0, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+  }
+}
