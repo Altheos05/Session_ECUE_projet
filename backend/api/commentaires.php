@@ -7,6 +7,7 @@
 require_once '../config/database.php';
 require_once '../config/constants.php';
 require_once '../config/cors.php';
+require_once '../utils/auth.php';
 
 // Configuration CORS
 configurerCORS();
@@ -35,30 +36,36 @@ switch ($method) {
         break;
         
     case 'POST':
+        $user = check_session();
         $input = json_decode(file_get_contents('php://input'), true);
         
         if ($action === 'ajouter') {
-            ajouterCommentaire($conn, $input);
+            ajouterCommentaire($conn, $input, $user);
         } elseif ($action === 'moderer') {
-            modererCommentaire($conn, $input);
+            if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+                repondreErreur('Accès non autorisé pour cette action', 403);
+            }
+            modererCommentaire($conn, $input, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
         break;
         
     case 'PUT':
+        $user = check_session();
         $input = json_decode(file_get_contents('php://input'), true);
         
         if ($action === 'modifier') {
-            modifierCommentaire($conn, $input);
+            modifierCommentaire($conn, $input, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
         break;
         
     case 'DELETE':
+        $user = check_session();
         if ($action === 'supprimer') {
-            supprimerCommentaire($conn);
+            supprimerCommentaire($conn, $_GET, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
@@ -160,9 +167,9 @@ function obtenirCommentairesProjet($conn) {
  * Ajouter un commentaire
  * Inspiré de addComment du projet de référence avec adaptations
  */
-function ajouterCommentaire($conn, $input) {
+function ajouterCommentaire($conn, $input, $user) {
     $projet_id = $input['projet_id'] ?? null;
-    $utilisateur_id = $input['utilisateur_id'] ?? null;
+    $utilisateur_id = $user['id'];
     $contenu = trim($input['contenu'] ?? '');
     
     if (!$projet_id || !$utilisateur_id || empty($contenu)) {
@@ -300,11 +307,64 @@ function ajouterCommentaire($conn, $input) {
 }
 
 /**
+ * Modifier un commentaire
+ */
+function modifierCommentaire($conn, $input, $user) {
+    $commentaire_id = $input['commentaire_id'] ?? null;
+    $contenu = trim($input['contenu'] ?? '');
+    $utilisateur_id = $user['id'];
+
+    if (!$commentaire_id || empty($contenu)) {
+        repondreErreur('Paramètres manquants', 400);
+    }
+
+    if (strlen($contenu) < 10) {
+        repondreErreur('Le commentaire doit contenir au moins 10 caractères', 400);
+    }
+    
+    if (strlen($contenu) > 1000) {
+        repondreErreur('Le commentaire ne peut pas dépasser 1000 caractères', 400);
+    }
+
+    try {
+        // Vérifier que le commentaire existe et appartient à l'utilisateur
+        $sql = "SELECT id, utilisateur_id FROM commentaires WHERE id = :commentaire_id";
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':commentaire_id', PDO::PARAM_INT);
+        $stmt->execute();
+        $commentaire = $stmt->fetch();
+
+        if (!$commentaire) {
+            repondreErreur('Commentaire introuvable', 404);
+        }
+
+        if ($commentaire['utilisateur_id'] != $utilisateur_id) {
+            repondreErreur('Vous n\'êtes pas autorisé à modifier ce commentaire', 403);
+        }
+
+        // Mettre à jour le commentaire
+        $sqlUpdate = "UPDATE commentaires SET contenu = :contenu, date_modification = NOW() WHERE id = :commentaire_id";
+        $stmtUpdate = $conn->prepare($sqlUpdate);
+        $stmtUpdate->bindValue(':contenu', $contenu);
+        $stmtUpdate->bindValue(':commentaire_id', PDO::PARAM_INT);
+        $stmtUpdate->execute();
+
+        enregistrerActivite($conn, $utilisateur_id, 'modifier_commentaire', "Commentaire modifié ID: $commentaire_id");
+
+        repondreSucces(['message' => 'Commentaire modifié avec succès']);
+
+    } catch (Exception $e) {
+        error_log("Erreur lors de la modification du commentaire: " . $e->getMessage());
+        repondreErreur('Erreur lors de la modification du commentaire', 500);
+    }
+}
+
+/**
  * Modérer un commentaire (rôle admin)
  */
-function modererCommentaire($conn, $input) {
+function modererCommentaire($conn, $input, $user) {
     $commentaire_id = $input['commentaire_id'] ?? null;
-    $admin_id = $input['admin_id'] ?? null;
+    $admin_id = $user['id'];
     $action = $input['action'] ?? null; // 'moderer' ou 'restaurer'
     $motif = $input['motif'] ?? 'Contenu inapproprié';
     
@@ -404,6 +464,56 @@ function modererCommentaire($conn, $input) {
     } catch (Exception $e) {
         error_log("Erreur lors de la modération: " . $e->getMessage());
         repondreErreur('Erreur lors de la modération', 500);
+    }
+}
+
+/**
+ * Supprimer un commentaire
+ */
+function supprimerCommentaire($conn, $input, $user) {
+    $commentaire_id = $input['id'] ?? null;
+    $utilisateur_id = $user['id'];
+
+    if (!$commentaire_id) {
+        repondreErreur('ID commentaire requis', 400);
+    }
+
+    try {
+        // Vérifier que le commentaire existe
+        $sql = "SELECT id, utilisateur_id, projet_id FROM commentaires WHERE id = :commentaire_id";
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':commentaire_id', $commentaire_id, PDO::PARAM_INT);
+        $stmt->execute();
+        $commentaire = $stmt->fetch();
+
+        if (!$commentaire) {
+            repondreErreur('Commentaire introuvable', 404);
+        }
+
+        // Vérifier les permissions
+        if ($commentaire['utilisateur_id'] != $utilisateur_id && $user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+            repondreErreur('Vous n\'êtes pas autorisé à supprimer ce commentaire', 403);
+        }
+
+        // Supprimer le commentaire
+        $sqlDelete = "DELETE FROM commentaires WHERE id = :commentaire_id";
+        $stmtDelete = $conn->prepare($sqlDelete);
+        $stmtDelete->bindValue(':commentaire_id', $commentaire_id, PDO::PARAM_INT);
+        $stmtDelete->execute();
+
+        // Mettre à jour le compteur de commentaires du projet
+        $sqlUpdate = "UPDATE projets SET nombre_commentaires = nombre_commentaires - 1 WHERE id = :projet_id";
+        $stmtUpdate = $conn->prepare($sqlUpdate);
+        $stmtUpdate->bindValue(':projet_id', $commentaire['projet_id'], PDO::PARAM_INT);
+        $stmtUpdate->execute();
+
+        enregistrerActivite($conn, $utilisateur_id, 'supprimer_commentaire', "Commentaire supprimé ID: $commentaire_id");
+
+        repondreSucces(['message' => 'Commentaire supprimé avec succès']);
+
+    } catch (Exception $e) {
+        error_log("Erreur lors de la suppression du commentaire: " . $e->getMessage());
+        repondreErreur('Erreur lors de la suppression du commentaire', 500);
     }
 }
 

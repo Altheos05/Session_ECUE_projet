@@ -7,14 +7,17 @@
 require_once '../config/database.php';
 require_once '../config/cors.php';
 require_once '../config/constants.php';
+require_once '../utils/auth.php';
 
 class ProjetAPI {
     private $db;
     private $conn;
+    private $user;
 
     public function __construct() {
         $this->db = new Database();
         $this->conn = $this->db->getConnection();
+        $this->user = get_session_user();
     }
 
     /**
@@ -33,6 +36,7 @@ class ProjetAPI {
             $limite = intval($_GET['limite'] ?? 20);
             $page = intval($_GET['page'] ?? 1);
             $offset = ($page - 1) * $limite;
+            $auteur_id = intval($_GET['auteur_id'] ?? 0); // Support pour filtrer par auteur
 
             $sql = "SELECT p.*, u.nom, u.prenom, u.quartier as quartier_utilisateur,
                            DATE_FORMAT(p.date_soumission, '%d/%m/%Y à %H:%i') as date_soumission_formatee,
@@ -64,6 +68,11 @@ class ProjetAPI {
             if (!empty($recherche)) {
                 $sql .= " AND (p.titre LIKE :recherche OR p.description LIKE :recherche OR p.quartier LIKE :recherche)";
                 $params[':recherche'] = '%' . $recherche . '%';
+            }
+
+            if ($auteur_id > 0) {
+                $sql .= " AND p.utilisateur_id = :auteur_id";
+                $params[':auteur_id'] = $auteur_id;
             }
 
             if ($budget_min > 0) {
@@ -173,6 +182,11 @@ class ProjetAPI {
      * Créer un nouveau projet avec validation complète
      */
     public function creerProjet() {
+        if (!$this->user) {
+            $this->repondreErreur('Accès non autorisé. Vous devez être connecté pour créer un projet.', 401);
+            return;
+        }
+
         try {
             $input = json_decode(file_get_contents('php://input'), true);
 
@@ -224,8 +238,8 @@ class ProjetAPI {
                 return;
             }
 
-            // Récupérer l'utilisateur depuis la session (simulation)
-            $utilisateur_id = $input['utilisateur_id'] ?? 1;
+            // Récupérer l'utilisateur depuis la session
+            $utilisateur_id = $this->user['id'];
 
             // Vérifier la limite de projets par citoyen
             $sqlCount = "SELECT COUNT(*) as nb_projets FROM projets WHERE utilisateur_id = :utilisateur_id";
@@ -284,12 +298,17 @@ class ProjetAPI {
      * Valider ou refuser un projet (municipalité)
      */
     public function validerProjet() {
+        if (!$this->user || !in_array($this->user['role'], ['admin', 'municipalite'])) {
+            $this->repondreErreur('Accès non autorisé. Vous devez être un administrateur ou un agent de la municipalité pour valider un projet.', 403);
+            return;
+        }
+
         try {
             $input = json_decode(file_get_contents('php://input'), true);
             $projet_id = $input['projet_id'] ?? null;
             $action = $input['action'] ?? null; // 'valider' ou 'refuser'
             $commentaire = trim($input['commentaire'] ?? '');
-            $validateur_id = $input['validateur_id'] ?? 1; // ID de l'agent municipal
+            $validateur_id = $this->user['id']; // ID de l'agent municipal
 
             if (!$projet_id || !in_array($action, ['valider', 'refuser'])) {
                 $this->repondreErreur('Paramètres invalides');

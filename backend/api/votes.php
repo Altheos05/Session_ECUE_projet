@@ -7,20 +7,28 @@
 require_once '../config/database.php';
 require_once '../config/cors.php';
 require_once '../config/constants.php';
+require_once '../utils/auth.php';
 
 class VoteAPI {
     private $db;
     private $conn;
+    private $user;
 
     public function __construct() {
         $this->db = new Database();
         $this->conn = $this->db->getConnection();
+        $this->user = get_session_user();
     }
 
     /**
      * Enregistrer des votes avec contraintes budgétaires avancées
      */
     public function enregistrerVotes() {
+        if (!$this->user) {
+            $this->repondreErreur('Accès non autorisé. Vous devez être connecté pour voter.', 401);
+            return;
+        }
+
         try {
             $input = json_decode(file_get_contents('php://input'), true);
 
@@ -36,7 +44,7 @@ class VoteAPI {
             }
 
             $utilisateur_ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-            $utilisateur_id = $input['utilisateur_id'] ?? 1;
+            $utilisateur_id = $this->user['id'];
 
             // Vérifier si l'utilisateur a déjà voté
             $sqlVerif = "SELECT COUNT(*) as nb_votes FROM votes WHERE utilisateur_id = :utilisateur_id";
@@ -257,8 +265,13 @@ class VoteAPI {
      * Vérifier si un utilisateur peut encore voter
      */
     public function verifierDroitVote() {
+        if (!$this->user) {
+            $this->repondreErreur('Accès non autorisé. Vous devez être connecté pour vérifier votre droit de vote.', 401);
+            return;
+        }
+
         try {
-            $utilisateur_id = $_GET['utilisateur_id'] ?? 1;
+            $utilisateur_id = $this->user['id'];
 
             $sql = "SELECT COUNT(*) as nb_votes FROM votes WHERE utilisateur_id = :utilisateur_id";
             $stmt = $this->conn->prepare($sql);

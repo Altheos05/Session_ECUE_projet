@@ -7,6 +7,7 @@
 require_once '../config/database.php';
 require_once '../config/constants.php';
 require_once '../config/cors.php';
+require_once '../utils/auth.php';
 
 // Configuration CORS
 configurerCORS();
@@ -25,32 +26,49 @@ $action = $_GET['action'] ?? '';
 
 switch ($method) {
     case 'GET':
+        $user = check_session();
         if ($action === 'liste') {
-            obtenirNotificationsUtilisateur($conn);
+            obtenirNotificationsUtilisateur($conn, $user);
         } elseif ($action === 'non_lues') {
-            compterNotificationsNonLues($conn);
+            compterNotificationsNonLues($conn, $user);
+        } elseif ($action === 'lister') {
+            obtenirNotificationsUtilisateur($conn, $user); // Alias pour compatibilité
         } else {
             repondreErreur('Action non supportée', 400);
         }
         break;
         
     case 'POST':
+        $user = check_session();
         $input = json_decode(file_get_contents('php://input'), true);
         
-        if ($action === 'marquer_lue') {
-            marquerNotificationLue($conn, $input);
-        } elseif ($action === 'marquer_toutes_lues') {
-            marquerToutesNotificationsLues($conn, $input);
-        } elseif ($action === 'creer') {
+        if ($action === 'creer') {
+            if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+                repondreErreur('Accès non autorisé pour cette action', 403);
+            }
             creerNotification($conn, $input);
         } else {
             repondreErreur('Action non supportée', 400);
         }
         break;
         
+    case 'PUT':
+        $user = check_session();
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        if ($action === 'marquer_lue') {
+            marquerNotificationLue($conn, $input, $user);
+        } elseif ($action === 'marquer_toutes_lues') {
+            marquerToutesNotificationsLues($conn, $input, $user);
+        } else {
+            repondreErreur('Action non supportée', 400);
+        }
+        break;
+        
     case 'DELETE':
+        $user = check_session();
         if ($action === 'supprimer') {
-            supprimerNotification($conn);
+            supprimerNotification($conn, $_GET, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
@@ -63,8 +81,8 @@ switch ($method) {
 /**
  * Obtenir les notifications d'un utilisateur
  */
-function obtenirNotificationsUtilisateur($conn) {
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
+function obtenirNotificationsUtilisateur($conn, $user) {
+    $utilisateur_id = $user['id'];
     $type = $_GET['type'] ?? '';
     $lue = $_GET['lue'] ?? '';
     $priorite = $_GET['priorite'] ?? '';
@@ -181,12 +199,8 @@ function obtenirNotificationsUtilisateur($conn) {
 /**
  * Compter les notifications non lues
  */
-function compterNotificationsNonLues($conn) {
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
-    
-    if (!$utilisateur_id) {
-        repondreErreur('ID utilisateur requis', 400);
-    }
+function compterNotificationsNonLues($conn, $user) {
+    $utilisateur_id = $user['id'];
     
     try {
         $sql = "SELECT COUNT(*) as non_lues FROM notifications 
@@ -211,9 +225,9 @@ function compterNotificationsNonLues($conn) {
 /**
  * Marquer une notification comme lue
  */
-function marquerNotificationLue($conn, $input) {
+function marquerNotificationLue($conn, $input, $user) {
     $notification_id = $input['notification_id'] ?? null;
-    $utilisateur_id = $input['utilisateur_id'] ?? null;
+    $utilisateur_id = $user['id'];
     
     if (!$notification_id || !$utilisateur_id) {
         repondreErreur('Paramètres manquants', 400);
@@ -249,12 +263,8 @@ function marquerNotificationLue($conn, $input) {
 /**
  * Marquer toutes les notifications comme lues
  */
-function marquerToutesNotificationsLues($conn, $input) {
-    $utilisateur_id = $input['utilisateur_id'] ?? null;
-    
-    if (!$utilisateur_id) {
-        repondreErreur('ID utilisateur requis', 400);
-    }
+function marquerToutesNotificationsLues($conn, $input, $user) {
+    $utilisateur_id = $user['id'];
     
     try {
         $sql = "UPDATE notifications 
@@ -329,9 +339,9 @@ function creerNotification($conn, $input) {
 /**
  * Supprimer une notification
  */
-function supprimerNotification($conn) {
-    $notification_id = $_GET['notification_id'] ?? null;
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
+function supprimerNotification($conn, $input, $user) {
+    $notification_id = $input['notification_id'] ?? null;
+    $utilisateur_id = $user['id'];
     
     if (!$notification_id || !$utilisateur_id) {
         repondreErreur('Paramètres manquants', 400);

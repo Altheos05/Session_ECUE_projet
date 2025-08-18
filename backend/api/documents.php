@@ -7,6 +7,7 @@
 require_once '../config/database.php';
 require_once '../config/constants.php';
 require_once '../config/cors.php';
+require_once '../utils/auth.php';
 
 // Configuration CORS
 configurerCORS();
@@ -25,9 +26,13 @@ $action = $_GET['action'] ?? '';
 
 switch ($method) {
     case 'GET':
+        $user = check_session();
         if ($action === 'liste') {
-            obtenirDocumentsUtilisateur($conn);
+            obtenirDocumentsUtilisateur($conn, $user);
         } elseif ($action === 'verification') {
+            if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+                repondreErreur('Accès non autorisé pour cette action', 403);
+            }
             obtenirDocumentsEnAttente($conn);
         } else {
             repondreErreur('Action non supportée', 400);
@@ -35,22 +40,30 @@ switch ($method) {
         break;
         
     case 'POST':
+        $user = check_session();
         $input = json_decode(file_get_contents('php://input'), true);
         
         if ($action === 'upload') {
-            uploaderDocument($conn);
+            uploaderDocument($conn, $user);
         } elseif ($action === 'valider') {
-            validerDocument($conn, $input);
+            if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+                repondreErreur('Accès non autorisé pour cette action', 403);
+            }
+            validerDocument($conn, $input, $user);
         } elseif ($action === 'rejeter') {
-            rejeterDocument($conn, $input);
+            if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
+                repondreErreur('Accès non autorisé pour cette action', 403);
+            }
+            rejeterDocument($conn, $input, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
         break;
         
     case 'DELETE':
+        $user = check_session();
         if ($action === 'supprimer') {
-            supprimerDocument($conn);
+            supprimerDocument($conn, $_GET, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
@@ -63,12 +76,8 @@ switch ($method) {
 /**
  * Obtenir les documents d'un utilisateur
  */
-function obtenirDocumentsUtilisateur($conn) {
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
-    
-    if (!$utilisateur_id) {
-        repondreErreur('ID utilisateur requis', 400);
-    }
+function obtenirDocumentsUtilisateur($conn, $user) {
+    $utilisateur_id = $user['id'];
     
     try {
         $sql = "SELECT 
@@ -187,11 +196,11 @@ function obtenirDocumentsEnAttente($conn) {
 /**
  * Upload d'un document (simulation pour MVP)
  */
-function uploaderDocument($conn) {
+function uploaderDocument($conn, $user) {
     // Pour la MVP, on simule l'upload
     // En production, il faudrait gérer les fichiers réels avec $_FILES
     
-    $utilisateur_id = $_POST['utilisateur_id'] ?? null;
+    $utilisateur_id = $user['id'];
     $type_document = $_POST['type_document'] ?? null;
     
     if (!$utilisateur_id || !$type_document) {
@@ -260,9 +269,9 @@ function uploaderDocument($conn) {
 /**
  * Valider un document (rôle municipalité)
  */
-function validerDocument($conn, $input) {
+function validerDocument($conn, $input, $user) {
     $document_id = $input['document_id'] ?? null;
-    $validateur_id = $input['validateur_id'] ?? null;
+    $validateur_id = $user['id'];
     
     if (!$document_id || !$validateur_id) {
         repondreErreur('Paramètres manquants', 400);
@@ -342,9 +351,9 @@ function validerDocument($conn, $input) {
 /**
  * Rejeter un document (rôle municipalité)
  */
-function rejeterDocument($conn, $input) {
+function rejeterDocument($conn, $input, $user) {
     $document_id = $input['document_id'] ?? null;
-    $validateur_id = $input['validateur_id'] ?? null;
+    $validateur_id = $user['id'];
     $motif = $input['motif'] ?? 'Document non conforme';
     
     if (!$document_id || !$validateur_id) {
@@ -399,9 +408,9 @@ function rejeterDocument($conn, $input) {
 /**
  * Supprimer un document
  */
-function supprimerDocument($conn) {
-    $document_id = $_GET['document_id'] ?? null;
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
+function supprimerDocument($conn, $input, $user) {
+    $document_id = $input['document_id'] ?? null;
+    $utilisateur_id = $user['id'];
     
     if (!$document_id || !$utilisateur_id) {
         repondreErreur('Paramètres manquants', 400);

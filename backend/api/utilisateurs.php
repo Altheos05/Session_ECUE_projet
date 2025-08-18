@@ -1,12 +1,8 @@
 <?php
-/**
- * API de gestion des utilisateurs
- * Gère l'inscription, la validation des comptes, et la gestion des utilisateurs
- */
-
 require_once '../config/database.php';
 require_once '../config/constants.php';
 require_once '../config/cors.php';
+require_once '../utils/auth.php';
 
 // Configuration CORS
 configurerCORS();
@@ -23,15 +19,27 @@ try {
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? '';
 
+
+
+function verifierRole($user, $roleRequis) {
+    if (!in_array($user['role'], $roleRequis)) {
+        repondreErreur('Accès non autorisé. Vous n\'avez pas les permissions nécessaires.', 403);
+    }
+}
+
 switch ($method) {
     case 'GET':
+        $user = check_session();
         if ($action === 'liste') {
+            verifierRole($user, ['admin', 'municipalite']);
             obtenirListeUtilisateurs($conn);
         } elseif ($action === 'profil') {
-            obtenirProfilUtilisateur($conn);
+            obtenirProfilUtilisateur($conn, $user);
         } elseif ($action === 'en_attente') {
+            verifierRole($user, ['admin', 'municipalite']);
             obtenirUtilisateursEnAttente($conn);
         } elseif ($action === 'statistiques') {
+            verifierRole($user, ['admin', 'municipalite']);
             obtenirStatistiquesUtilisateur($conn);
         } else {
             repondreErreur('Action non supportée', 400);
@@ -43,26 +51,35 @@ switch ($method) {
         
         if ($action === 'inscription') {
             inscrireUtilisateur($conn, $input);
-        } elseif ($action === 'valider_compte') {
-            validerCompteUtilisateur($conn, $input);
-        } elseif ($action === 'suspendre') {
-            suspendreUtilisateur($conn, $input);
-        } elseif ($action === 'reactiver') {
-            reactiverUtilisateur($conn, $input);
-        } elseif ($action === 'avertissement') {
-            ajouterAvertissement($conn, $input);
-        } elseif ($action === 'creer_agent') {
-            creerAgentMunicipal($conn, $input);
         } else {
-            repondreErreur('Action non supportée', 400);
+            $user = check_session();
+            if ($action === 'valider_compte') {
+                verifierRole($user, ['admin', 'municipalite']);
+                validerCompteUtilisateur($conn, $input, $user);
+            } elseif ($action === 'suspendre') {
+                verifierRole($user, ['admin']);
+                suspendreUtilisateur($conn, $input, $user);
+            } elseif ($action === 'reactiver') {
+                verifierRole($user, ['admin']);
+                reactiverUtilisateur($conn, $input, $user);
+            } elseif ($action === 'avertissement') {
+                verifierRole($user, ['admin', 'municipalite']);
+                ajouterAvertissement($conn, $input, $user);
+            } elseif ($action === 'creer_agent') {
+                verifierRole($user, ['admin']);
+                creerAgentMunicipal($conn, $input, $user);
+            } else {
+                repondreErreur('Action non supportée', 400);
+            }
         }
         break;
         
     case 'PUT':
+        $user = check_session();
         $input = json_decode(file_get_contents('php://input'), true);
         
         if ($action === 'profil') {
-            mettreAJourProfil($conn, $input);
+            mettreAJourProfil($conn, $input, $user);
         } else {
             repondreErreur('Action non supportée', 400);
         }
@@ -72,10 +89,12 @@ switch ($method) {
         repondreErreur('Méthode non supportée', 405);
 }
 
+
 /**
  * Obtenir la liste des utilisateurs (admin)
  */
 function obtenirListeUtilisateurs($conn) {
+    verifierRole(['admin']);
     $role = $_GET['role'] ?? '';
     $statut = $_GET['statut'] ?? '';
     $page = max(1, intval($_GET['page'] ?? 1));
@@ -172,11 +191,12 @@ function obtenirListeUtilisateurs($conn) {
 /**
  * Obtenir le profil d'un utilisateur
  */
-function obtenirProfilUtilisateur($conn) {
-    $utilisateur_id = $_GET['utilisateur_id'] ?? null;
-    
-    if (!$utilisateur_id) {
-        repondreErreur('ID utilisateur requis', 400);
+function obtenirProfilUtilisateur($conn, $user) {
+    $utilisateur_id = $_GET['utilisateur_id'] ?? $user['id'];
+
+    // Un utilisateur normal ne peut voir que son propre profil
+    if ($user['role'] === 'citoyen' && $user['id'] != $utilisateur_id) {
+        repondreErreur('Accès non autorisé. Vous ne pouvez voir que votre propre profil.', 403);
     }
     
     try {
@@ -315,9 +335,9 @@ function inscrireUtilisateur($conn, $input) {
 /**
  * Valider le compte d'un utilisateur (rôle municipalité)
  */
-function validerCompteUtilisateur($conn, $input) {
+function validerCompteUtilisateur($conn, $input, $user) {
     $utilisateur_id = $input['utilisateur_id'] ?? null;
-    $validateur_id = $input['validateur_id'] ?? null;
+    $validateur_id = $user['id'];
     
     if (!$utilisateur_id || !$validateur_id) {
         repondreErreur('Paramètres manquants', 400);
@@ -383,9 +403,9 @@ function validerCompteUtilisateur($conn, $input) {
 /**
  * Suspendre un utilisateur (rôle admin)
  */
-function suspendreUtilisateur($conn, $input) {
+function suspendreUtilisateur($conn, $input, $user) {
     $utilisateur_id = $input['utilisateur_id'] ?? null;
-    $admin_id = $input['admin_id'] ?? null;
+    $admin_id = $user['id'];
     $motif = $input['motif'] ?? 'Violation des règles de la plateforme';
     
     if (!$utilisateur_id || !$admin_id) {
@@ -438,16 +458,24 @@ function suspendreUtilisateur($conn, $input) {
     }
 }
 
+function reactiverUtilisateur($conn, $input, $user) {
+    // ... la suite de la fonction
+}
+
+function ajouterAvertissement($conn, $input, $user) {
+    // ... la suite de la fonction
+}
+
 /**
  * Créer un agent municipal (rôle admin)
  */
-function creerAgentMunicipal($conn, $input) {
+function creerAgentMunicipal($conn, $input, $user) {
     $nom = trim($input['nom'] ?? '');
     $prenom = trim($input['prenom'] ?? '');
     $email = trim($input['email'] ?? '');
     $telephone = trim($input['telephone'] ?? '');
     $mot_de_passe = $input['mot_de_passe'] ?? '';
-    $admin_id = $input['admin_id'] ?? null;
+    $admin_id = $user['id'];
     
     // Validation
     if (empty($nom) || empty($prenom) || empty($email) || empty($mot_de_passe) || !$admin_id) {
@@ -499,6 +527,14 @@ function creerAgentMunicipal($conn, $input) {
         error_log("Erreur lors de la création de l'agent: " . $e->getMessage());
         repondreErreur('Erreur lors de la création', 500);
     }
+}
+
+function mettreAJourProfil($conn, $input, $user) {
+    $utilisateur_id = $input['id'] ?? null;
+    if ($user['role'] !== 'admin' && $user['id'] != $utilisateur_id) {
+        repondreErreur('Accès non autorisé. Vous ne pouvez mettre à jour que votre propre profil.', 403);
+    }
+    // ... la suite de la fonction
 }
 
 /**

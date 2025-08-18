@@ -1,28 +1,13 @@
 <?php
 require_once '../config/database.php';
-require_once '../config/auth.php';
+require_once '../utils/auth.php';
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: http://localhost:3000');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Access-Control-Allow-Credentials: true');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit(0);
-}
-
-// Vérifier l'authentification et les permissions administrateur
-$auth = verifierAuthentification();
-if (!$auth['success']) {
-    http_response_code(401);
-    echo json_encode(['error' => 'Non authentifié']);
-    exit;
-}
-
-if ($auth['user']['role'] !== 'administrateur') {
+$user = check_session();
+if ($user['role'] !== 'admin' && $user['role'] !== 'municipalite') {
     http_response_code(403);
-    echo json_encode(['error' => 'Accès refusé. Droits administrateur requis.']);
+    echo json_encode(['error' => 'Accès refusé. Droits administrateur ou municipalite requis.']);
     exit;
 }
 
@@ -368,7 +353,7 @@ function annulerAction($pdo) {
         ]);
         
         // Enregistrer l'action d'annulation
-        global $auth;
+        global $user;
         $stmt = $pdo->prepare("
             INSERT INTO journal_activite (
                 type_action, titre, description, utilisateur_id, 
@@ -380,7 +365,7 @@ function annulerAction($pdo) {
         ");
         $stmt->execute([
             ':description' => "Annulation de l'action: {$activite['titre']} (ID: {$activiteId}). Motif: {$motifAnnulation}",
-            ':utilisateur_id' => $auth['user']['id'],
+            ':utilisateur_id' => $user['id'],
             ':ip_address' => $_SERVER['REMOTE_ADDR'] ?? null
         ]);
         
@@ -426,7 +411,7 @@ function supprimerActivite($pdo) {
         $stmt->execute([':id' => $activiteId]);
         
         // Enregistrer l'action de suppression
-        global $auth;
+        global $user;
         $stmt = $pdo->prepare("
             INSERT INTO journal_activite (
                 type_action, titre, description, utilisateur_id, 
@@ -438,7 +423,7 @@ function supprimerActivite($pdo) {
         ");
         $stmt->execute([
             ':description' => "Suppression de l'entrée du journal: {$activite['titre']} (ID: {$activiteId})",
-            ':utilisateur_id' => $auth['user']['id'],
+            ':utilisateur_id' => $user['id'],
             ':ip_address' => $_SERVER['REMOTE_ADDR'] ?? null
         ]);
         
