@@ -402,8 +402,9 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useRegistrationStore } from '@/stores/registration'
 
 export default {
   name: 'RegisterForm',
@@ -541,18 +542,39 @@ export default {
       errorMessage.value = ''
 
       try {
-        // Simulation de l'inscription
+        const registrationStore = useRegistrationStore()
+        
+        // Vérifier si l'email existe déjà
+        if (registrationStore.emailExists(form.email)) {
+          throw new Error('Cette adresse email est déjà utilisée')
+        }
+
+        // Simulation d'appel API
         await new Promise(resolve => setTimeout(resolve, 2000))
 
-        // Rediriger vers la page de connexion avec message de succès
+        // Enregistrer l'utilisateur avec ses vraies données
+        const userData = {
+          nom: form.nom,
+          prenom: form.prenom,
+          email: form.email,
+          telephone: form.telephone,
+          quartier: form.quartier,
+          cni: form.fichiers.cni,
+          facture_electricite: form.fichiers.facture
+        }
+
+        const newUser = registrationStore.registerUser(userData)
+        console.log('Utilisateur inscrit avec succès:', newUser)
+
+        // Redirection vers login avec message de succès
         router.push({
-          path: '/login',
+          name: 'Login',
           query: { inscriptionReussie: 'true' }
         })
 
       } catch (error) {
-        console.error('Erreur lors de l\'inscription:', error)
-        errorMessage.value = 'Erreur lors de la création du compte. Veuillez réessayer.'
+        console.error('Erreur inscription:', error)
+        errorMessage.value = error.message || 'Erreur lors de l\'inscription. Veuillez réessayer.'
       } finally {
         isLoading.value = false
       }

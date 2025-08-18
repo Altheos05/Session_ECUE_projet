@@ -1,0 +1,1022 @@
+/* ===================================
+   E-JUSTICE DESIGN SYSTEM COMPLET
+   Basé sur l'analyse du site officiel e-justice.ci
+   =================================== */
+
+/* Variables CSS officielles E-justice */
+:root {
+  /* Couleurs principales */
+  --ejustice-orange: #f77f00;
+  --ejustice-green: #00ab68;
+  --ejustice-yellow: #ffd942;
+  --ejustice-dark: #222;
+  --ejustice-white: #fff;
+  --ejustice-brown: #540;
+  --ejustice-brown-light: #401e04;
+  
+  /* Couleurs de support */
+  --ejustice-gray-light: #f8f9fa;
+  --ejustice-gray-medium: #6c757d;
+  --ejustice-gray-dark: #495057;
+  --ejustice-border: #e9ecef;
+  
+  /* Couleurs d'état */
+  --ejustice-success: #28a745;
+  --ejustice-warning: #ffc107;
+  --ejustice-danger: #dc3545;
+  --ejustice-info: #17a2b8;
+  
+  /* Typographie */
+  --ejustice-font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ejustice-font-size-base: 1rem;
+  --ejustice-font-size-sm: 0.875rem;
+  --ejustice-font-size-lg: 1.125rem;
+  --ejustice-font-size-xl: 1.25rem;
+  --ejustice-font-size-xxl: 1.5rem;
+  
+  /* Espacements */
+  --ejustice-spacing-xs: 0.25rem;
+  --ejustice-spacing-sm: 0.5rem;
+  --ejustice-spacing-md: 1rem;
+  --ejustice-spacing-lg: 1.5rem;
+  --ejustice-spacing-xl: 2rem;
+  --ejustice-spacing-xxl: 3rem;
+  
+  /* Rayons de bordure */
+  --ejustice-radius-sm: 4px;
+  --ejustice-radius-md: 8px;
+  --ejustice-radius-lg: 12px;
+  --ejustice-radius-xl: 16px;
+  
+  /* Ombres */
+  --ejustice-shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+  --ejustice-shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+  --ejustice-shadow-lg: 0 8px 16px rgba(0,0,0,0.15);
+  --ejustice-shadow-xl: 0 12px 24px rgba(0,0,0,0.18);
+  
+  /* Transitions */
+  --ejustice-transition: all 0.3s ease;
+  --ejustice-transition-fast: all 0.15s ease;
+  --ejustice-transition-slow: all 0.5s ease;
+}
+
+/* ===================================
+   RESET ET BASE
+   =================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--ejustice-font-family);
+  font-size: var(--ejustice-font-size-base);
+  line-height: 1.6;
+  color: var(--ejustice-dark);
+  background-color: var(--ejustice-gray-light);
+  margin: 0;
+  padding: 0;
+}
+
+/* ===================================
+   HEADER OFFICIEL E-JUSTICE
+   =================================== */
+
+.ejustice-header {
+  background: var(--ejustice-white);
+  border-bottom: 3px solid var(--ejustice-orange);
+  padding: var(--ejustice-spacing-lg) 0;
+  box-shadow: var(--ejustice-shadow-sm);
+}
+
+.ejustice-header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--ejustice-spacing-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--ejustice-spacing-lg);
+}
+
+.ejustice-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--ejustice-spacing-md);
+}
+
+.ejustice-logo svg {
+  width: 48px;
+  height: 48px;
+}
+
+.ejustice-branding h1 {
+  font-size: var(--ejustice-font-size-xl);
+  font-weight: 700;
+  color: var(--ejustice-dark);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.ejustice-branding .subtitle {
+  font-size: var(--ejustice-font-size-sm);
+  color: var(--ejustice-gray-medium);
+  margin: 0;
+  font-style: italic;
+}
+
+.ejustice-branding .platform-name {
+  font-size: var(--ejustice-font-size-base);
+  font-weight: 600;
+  color: var(--ejustice-orange);
+  margin: var(--ejustice-spacing-xs) 0 0 0;
+}
+
+/* ===================================
+   NAVIGATION E-JUSTICE
+   =================================== */
+
+.ejustice-nav {
+  background: var(--ejustice-white);
+  border-bottom: 1px solid var(--ejustice-border);
+  padding: var(--ejustice-spacing-md) 0;
+}
+
+.ejustice-nav-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--ejustice-spacing-xl);
+}
+
+.ejustice-nav-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--ejustice-spacing-xl);
+}
+
+.ejustice-nav-item {
+  position: relative;
+}
+
+.ejustice-nav-link {
+  text-decoration: none;
+  color: var(--ejustice-dark);
+  font-weight: 500;
+  padding: var(--ejustice-spacing-sm) var(--ejustice-spacing-md);
+  border-radius: var(--ejustice-radius-sm);
+  transition: var(--ejustice-transition);
+  display: block;
+}
+
+.ejustice-nav-link:hover,
+.ejustice-nav-link.active {
+  background: var(--ejustice-orange);
+  color: var(--ejustice-white);
+}
+
+/* ===================================
+   BOUTONS E-JUSTICE
+   =========================/* ===== BOUTONS MODERNES ===== */
+.ejustice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-family: var(--ejustice-font-family);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  outline: none;
+}
+
+.ejustice-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.ejustice-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.ejustice-btn:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.ejustice-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Variantes de boutons avec gradients modernes */
+.ejustice-btn-primary {
+  background: linear-gradient(135deg, #f77f00 0%, #e56b00 100%);
+  color: white;
+}
+
+.ejustice-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e56b00 0%, #d45d00 100%);
+}
+
+.ejustice-btn-primary:focus {
+  box-shadow: 0 0 0 2px rgba(247, 127, 0, 0.5);
+}
+
+.ejustice-btn-secondary {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  color: white;
+}
+
+.ejustice-btn-secondary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+}
+
+.ejustice-btn-outline {
+  background: transparent;
+  border: 2px solid #f77f00;
+  color: #ea580c;
+}
+
+.ejustice-btn-outline:hover:not(:disabled) {
+  background: #f77f00;
+  color: white;
+  border-color: #f77f00;
+}
+
+.ejustice-btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.ejustice-btn-success:hover:not(:disabled) {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.ejustice-btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.ejustice-btn-danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+}
+
+.ejustice-btn-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.ejustice-btn-warning:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+}
+
+.ejustice-btn-info {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+}
+
+.ejustice-btn-info:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+/* Boutons Ghost */
+.ejustice-btn-ghost {
+  background: transparent;
+  color: #6b7280;
+  box-shadow: none;
+}
+
+.ejustice-btn-ghost:hover:not(:disabled) {
+  background: #f9fafb;
+  color: #1f2937;
+}
+
+/* Tailles de boutons */
+.ejustice-btn-xs {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.ejustice-btn-sm {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.ejustice-btn-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.125rem;
+}
+
+.ejustice-btn-xl {
+  padding: 1rem 2rem;
+  font-size: 1.25rem;
+}
+
+/* Boutons avec icônes */
+.ejustice-btn-icon {
+  padding: 0.625rem;
+}
+
+.ejustice-btn-icon-sm {
+  padding: 0.5rem;
+}
+
+.ejustice-btn-icon-lg {
+  padding: 0.75rem;
+}
+
+/* Boutons pleine largeur */
+.ejustice-btn-block {
+  width: 100%;
+}
+
+/* Groupe de boutons */
+.ejustice-btn-group {
+  display: flex;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.ejustice-btn-group .ejustice-btn {
+  border-radius: 0;
+  box-shadow: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.ejustice-btn-group .ejustice-btn:first-child {
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
+.ejustice-btn-group .ejustice-btn:last-child {
+  border-top-right-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+  border-right: 0;
+}
+
+/* ===================================
+   CARTES E-JUSTICE MODERNES
+   =================================== */
+
+.ejustice-card {
+  background: var(--ejustice-white);
+  border-radius: var(--ejustice-radius-md);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.ejustice-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Variantes de cartes */
+.ejustice-card-elevated {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.ejustice-card-elevated:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.ejustice-card-interactive {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ejustice-card-interactive:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.ejustice-card-interactive:active {
+  transform: translateY(-1px);
+}
+
+/* Cartes avec bordure colorée */
+.ejustice-card-primary {
+  border-top: 4px solid var(--ejustice-orange);
+}
+
+.ejustice-card-success {
+  border-top: 4px solid var(--ejustice-success);
+}
+
+.ejustice-card-warning {
+  border-top: 4px solid var(--ejustice-warning);
+}
+
+.ejustice-card-danger {
+  border-top: 4px solid var(--ejustice-danger);
+}
+
+.ejustice-card-header {
+  padding: var(--ejustice-spacing-lg);
+  border-bottom: 1px solid var(--ejustice-border);
+  background: var(--ejustice-gray-light);
+}
+
+.ejustice-card-title {
+  margin: 0;
+  font-size: var(--ejustice-font-size-lg);
+  font-weight: 600;
+  color: var(--ejustice-dark);
+}
+
+.ejustice-card-body {
+  padding: var(--ejustice-spacing-lg);
+}
+
+.ejustice-card-footer {
+  padding: var(--ejustice-spacing-lg);
+  border-top: 1px solid var(--ejustice-border);
+  background: var(--ejustice-gray-light);
+}
+
+/* ===================================
+   FORMULAIRES E-JUSTICE MODERNES
+   =================================== */
+
+.ejustice-form-group {
+  margin-bottom: var(--ejustice-spacing-lg);
+  position: relative;
+}
+
+.ejustice-label {
+  display: block;
+  font-size: var(--ejustice-font-size-sm);
+  font-weight: 600;
+  color: var(--ejustice-gray-dark);
+  margin-bottom: var(--ejustice-spacing-sm);
+  transition: all 0.2s ease;
+}
+
+.ejustice-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: var(--ejustice-radius-sm);
+  font-size: var(--ejustice-font-size-base);
+  font-family: var(--ejustice-font-family);
+  background: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.ejustice-input:focus {
+  outline: none;
+  border-color: var(--ejustice-orange);
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  transform: translateY(-1px);
+}
+
+.ejustice-input:hover:not(:focus) {
+  border-color: #d1d5db;
+}
+
+.ejustice-input::placeholder {
+  color: #9ca3af;
+  transition: all 0.2s ease;
+}
+
+.ejustice-input:focus::placeholder {
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+
+.ejustice-textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--ejustice-font-family);
+}
+
+/* Input avec icône */
+.ejustice-input-group {
+  position: relative;
+}
+
+.ejustice-input-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  font-size: 1.125rem;
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+
+.ejustice-input-group .ejustice-input {
+  padding-left: 2.75rem;
+}
+
+.ejustice-input-group .ejustice-input:focus + .ejustice-input-icon {
+  color: var(--ejustice-orange);
+}
+
+/* États de validation */
+.ejustice-input.is-valid {
+  border-color: var(--ejustice-success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.ejustice-input.is-invalid {
+  border-color: var(--ejustice-danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.ejustice-feedback {
+  font-size: var(--ejustice-font-size-sm);
+  margin-top: var(--ejustice-spacing-xs);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ejustice-feedback.valid {
+  color: var(--ejustice-success);
+}
+
+.ejustice-feedback.invalid {
+  color: var(--ejustice-danger);
+}
+
+/* Select moderne */
+.ejustice-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: var(--ejustice-radius-sm);
+  font-size: var(--ejustice-font-size-base);
+  font-family: var(--ejustice-font-family);
+  background: white url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") no-repeat right 0.75rem center/1.5em 1.5em;
+  appearance: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.ejustice-select:focus {
+  outline: none;
+  border-color: var(--ejustice-orange);
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1);
+}
+
+
+.ejustice-form-text {
+  font-size: var(--ejustice-font-size-sm);
+  color: var(--ejustice-gray-medium);
+  margin-top: var(--ejustice-spacing-xs);
+}
+
+.ejustice-form-error {
+  font-size: var(--ejustice-font-size-sm);
+  color: var(--ejustice-danger);
+  margin-top: var(--ejustice-spacing-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--ejustice-spacing-xs);
+}
+
+/* ===================================
+   ALERTES E-JUSTICE
+   =================================== */
+
+.ejustice-alert {
+  padding: var(--ejustice-spacing-lg);
+  border-radius: var(--ejustice-radius-sm);
+  margin-bottom: var(--ejustice-spacing-lg);
+  border-left: 4px solid;
+}
+
+.ejustice-alert-success {
+  background: rgba(40, 167, 69, 0.1);
+  border-color: var(--ejustice-success);
+  color: #155724;
+}
+
+.ejustice-alert-warning {
+  background: rgba(255, 193, 7, 0.1);
+  border-color: var(--ejustice-warning);
+  color: #856404;
+}
+
+.ejustice-alert-danger {
+  background: rgba(220, 53, 69, 0.1);
+  border-color: var(--ejustice-danger);
+  color: #721c24;
+}
+
+.ejustice-alert-info {
+  background: rgba(23, 162, 184, 0.1);
+  border-color: var(--ejustice-info);
+  color: #0c5460;
+}
+
+/* ===================================
+   PROGRESS STEPS E-JUSTICE
+   =================================== */
+
+.ejustice-progress-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--ejustice-spacing-xl) 0;
+  position: relative;
+}
+
+.ejustice-progress-steps::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--ejustice-border);
+  z-index: 1;
+}
+
+.ejustice-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  background: var(--ejustice-gray-light);
+  padding: var(--ejustice-spacing-sm);
+  border-radius: var(--ejustice-radius-md);
+}
+
+.ejustice-step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ejustice-border);
+  color: var(--ejustice-gray-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-bottom: var(--ejustice-spacing-sm);
+  transition: var(--ejustice-transition);
+}
+
+.ejustice-step.active .ejustice-step-number {
+  background: var(--ejustice-orange);
+  color: var(--ejustice-white);
+}
+
+.ejustice-step.completed .ejustice-step-number {
+  background: var(--ejustice-success);
+  color: var(--ejustice-white);
+}
+
+.ejustice-step-label {
+  font-size: var(--ejustice-font-size-sm);
+  color: var(--ejustice-gray-medium);
+  font-weight: 500;
+  text-align: center;
+}
+
+.ejustice-step.active .ejustice-step-label {
+  color: var(--ejustice-orange);
+  font-weight: 600;
+}
+
+/* ===================================
+   UTILITAIRES
+   =================================== */
+
+.ejustice-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--ejustice-spacing-xl);
+}
+
+.ejustice-text-center {
+  text-align: center;
+}
+
+.ejustice-text-right {
+  text-align: right;
+}
+
+.ejustice-mb-0 { margin-bottom: 0; }
+.ejustice-mb-1 { margin-bottom: var(--ejustice-spacing-xs); }
+.ejustice-mb-2 { margin-bottom: var(--ejustice-spacing-sm); }
+.ejustice-mb-3 { margin-bottom: var(--ejustice-spacing-md); }
+.ejustice-mb-4 { margin-bottom: var(--ejustice-spacing-lg); }
+.ejustice-mb-5 { margin-bottom: var(--ejustice-spacing-xl); }
+
+.ejustice-mt-0 { margin-top: 0; }
+.ejustice-mt-1 { margin-top: var(--ejustice-spacing-xs); }
+.ejustice-mt-2 { margin-top: var(--ejustice-spacing-sm); }
+.ejustice-mt-3 { margin-top: var(--ejustice-spacing-md); }
+.ejustice-mt-4 { margin-top: var(--ejustice-spacing-lg); }
+.ejustice-mt-5 { margin-top: var(--ejustice-spacing-xl); }
+
+.ejustice-p-0 { padding: 0; }
+.ejustice-p-1 { padding: var(--ejustice-spacing-xs); }
+.ejustice-p-2 { padding: var(--ejustice-spacing-sm); }
+.ejustice-p-3 { padding: var(--ejustice-spacing-md); }
+.ejustice-p-4 { padding: var(--ejustice-spacing-lg); }
+.ejustice-p-5 { padding: var(--ejustice-spacing-xl); }
+
+.ejustice-d-flex { display: flex; }
+.ejustice-d-block { display: block; }
+.ejustice-d-inline { display: inline; }
+.ejustice-d-inline-block { display: inline-block; }
+.ejustice-d-none { display: none; }
+
+.ejustice-justify-center { justify-content: center; }
+.ejustice-justify-between { justify-content: space-between; }
+.ejustice-justify-around { justify-content: space-around; }
+.ejustice-justify-end { justify-content: flex-end; }
+
+.ejustice-align-center { align-items: center; }
+.ejustice-align-start { align-items: flex-start; }
+.ejustice-align-end { align-items: flex-end; }
+
+.ejustice-gap-1 { gap: var(--ejustice-spacing-xs); }
+.ejustice-gap-2 { gap: var(--ejustice-spacing-sm); }
+.ejustice-gap-3 { gap: var(--ejustice-spacing-md); }
+.ejustice-gap-4 { gap: var(--ejustice-spacing-lg); }
+.ejustice-gap-5 { gap: var(--ejustice-spacing-xl); }
+
+/* ===================================
+   ANIMATIONS ET EFFETS MODERNES
+   =================================== */
+
+/* Animations de chargement */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+/* Classes utilitaires d'animation */
+.ejustice-animate-fadeIn {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.ejustice-animate-slideIn {
+  animation: slideInRight 0.5s ease-out;
+}
+
+.ejustice-animate-bounce {
+  animation: bounce 1s ease-in-out;
+}
+
+.ejustice-animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Skeleton loader */
+.ejustice-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--ejustice-radius-sm);
+}
+
+/* Hover effects modernes */
+.ejustice-hover-lift {
+  transition: all 0.3s ease;
+}
+
+.ejustice-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.ejustice-hover-scale {
+  transition: transform 0.2s ease;
+}
+
+.ejustice-hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.ejustice-hover-glow {
+  transition: all 0.3s ease;
+}
+
+.ejustice-hover-glow:hover {
+  box-shadow: 0 0 20px rgba(247, 127, 0, 0.3);
+}
+
+/* Badge moderne */
+.ejustice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.ejustice-badge-primary {
+  background: linear-gradient(135deg, #f77f00 0%, #e56b00 100%);
+  color: white;
+}
+
+.ejustice-badge-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.ejustice-badge-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.ejustice-badge-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.ejustice-badge-info {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+}
+
+/* Progress bar moderne */
+.ejustice-progress {
+  width: 100%;
+  height: 0.5rem;
+  background: #e5e7eb;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.ejustice-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #f77f00 0%, #e56b00 100%);
+  border-radius: 9999px;
+  transition: width 0.6s ease;
+  position: relative;
+}
+
+.ejustice-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+/* Tooltip moderne */
+.ejustice-tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.ejustice-tooltip::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--ejustice-radius-sm);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.ejustice-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: 115%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.ejustice-tooltip:hover::before,
+.ejustice-tooltip:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ===================================
+   RESPONSIVE
+   =================================== */
+
+@media (max-width: 768px) {
+  .ejustice-header-content {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--ejustice-spacing-md);
+  }
+  
+  .ejustice-nav-list {
+    flex-direction: column;
+    gap: var(--ejustice-spacing-sm);
+  }
+  
+  .ejustice-progress-steps {
+    flex-direction: column;
+    gap: var(--ejustice-spacing-lg);
+  }
+  
+  .ejustice-progress-steps::before {
+    display: none;
+  }
+  
+  .ejustice-container {
+    padding: 0 var(--ejustice-spacing-md);
+  }
+  
+  .ejustice-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .ejustice-container {
+    padding: 0 var(--ejustice-spacing-sm);
+  }
+  
+  .ejustice-card-body,
+  .ejustice-card-header,
+  .ejustice-card-footer {
+    padding: var(--ejustice-spacing-md);
+  }
+}

@@ -552,7 +552,7 @@ const chargerProjets = async () => {
 
 const chargerStatistiques = async () => {
   try {
-    const response = await statistiquesAPI.obtenir()
+    const response = await statistiquesAPI.obtenirGenerales()
     if (response.success) {
       stats.value = response.data
       if (response.data.budget_total) {

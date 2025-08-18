@@ -456,8 +456,7 @@ async function reactiverUtilisateur(utilisateurId) {
 }
 
 async function suspendreUtilisateur(utilisateurId) {
-  const motif = prompt('Motif de suspension:')
-  if (!motif || !motif.trim()) return
+  const motif = "Violation des règles de la plateforme"
   
   enCoursSuspension.value = utilisateurId
   
@@ -567,19 +566,15 @@ async function chargerCitoyens() {
 
 // Actions agents municipaux
 function ouvrirModalAjoutAgent() {
-  const nom = prompt('Nom de famille:')
-  if (!nom) return
+  // Ajout d'agent avec données par défaut - à remplacer par un formulaire
+  const agentData = {
+    nom: "Nouvel",
+    prenom: "Agent", 
+    email: "agent@mairie-abidjan.ci",
+    telephone: "+225 XX XX XX XX"
+  }
   
-  const prenom = prompt('Prénom:')
-  if (!prenom) return
-  
-  const email = prompt('Email:')
-  if (!email) return
-  
-  const telephone = prompt('Téléphone:')
-  if (!telephone) return
-  
-  ajouterAgent({ nom, prenom, email, telephone })
+  ajouterAgent(agentData)
 }
 
 async function ajouterAgent(donneesAgent) {

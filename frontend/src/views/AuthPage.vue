@@ -1,158 +1,105 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
-    <div class="w-full max-w-4xl">
-      <!-- En-tête avec retour à l'accueil -->
-      <div class="text-center mb-8">
-        <button
-          @click="retourAccueil"
-          class="inline-flex items-center text-gray-600 hover:text-primary-color mb-4"
-        >
-          <i class="bi bi-arrow-left me-2"></i>
-          Retour à l'accueil
-        </button>
-        
-        <div class="flex items-center justify-center mb-4">
-          <div class="w-12 h-12 bg-primary-color text-white rounded-lg flex items-center justify-center mr-3">
-            <i class="bi bi-bank2"></i>
-          </div>
-          <h1 class="text-2xl font-bold text-gray-900">Budget Participatif Municipal</h1>
-        </div>
+  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+      <div>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          {{ isRegisterMode ? 'Créer un compte' : 'Se connecter à votre compte' }}
+        </h2>
+        <p class="mt-2 text-center text-sm text-gray-600">
+          Ou
+          <a href="#" @click.prevent="toggleMode" class="font-medium text-orange-600 hover:text-orange-500">
+            {{ isRegisterMode ? 'connectez-vous à votre compte existant' : 'créez un nouveau compte' }}
+          </a>
+        </p>
       </div>
 
-      <!-- Contenu principal -->
-      <div class="fade-in">
-        <!-- Onglets de navigation -->
-        <div class="flex justify-center mb-8">
-          <div class="bg-white rounded-lg p-1 shadow-sm border">
-            <button
-              @click="modeActuel = 'connexion'"
-              :class="[
-                'px-6 py-2 rounded-md text-sm font-medium transition-all',
-                modeActuel === 'connexion' 
-                  ? 'bg-primary-color text-white shadow-sm' 
-                  : 'text-gray-600 hover:text-gray-900'
-              ]"
-            >
-              <i class="bi bi-box-arrow-in-right me-2"></i>
-              Connexion
-            </button>
-            <button
-              @click="modeActuel = 'inscription'"
-              :class="[
-                'px-6 py-2 rounded-md text-sm font-medium transition-all',
-                modeActuel === 'inscription' 
-                  ? 'bg-primary-color text-white shadow-sm' 
-                  : 'text-gray-600 hover:text-gray-900'
-              ]"
-            >
-              <i class="bi bi-person-plus me-2"></i>
-              Inscription
-            </button>
+      <!-- Formulaire de Connexion -->
+      <form v-if="!isRegisterMode" class="mt-8 space-y-6" @submit.prevent="handleLogin">
+        <div class="rounded-md shadow-sm -space-y-px">
+          <div>
+            <label for="email-address" class="sr-only">Adresse email</label>
+            <input id="email-address" name="email" type="email" autocomplete="email" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm" placeholder="Adresse email">
+          </div>
+          <div>
+            <label for="password" class="sr-only">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm" placeholder="Mot de passe">
           </div>
         </div>
-
-        <!-- Composants d'authentification -->
-        <div class="transition-all duration-300">
-          <LoginForm
-            v-if="modeActuel === 'connexion'"
-            @switchToRegister="modeActuel = 'inscription'"
-            @backToLanding="retourAccueil"
-          />
-          
-          <RegisterForm
-            v-if="modeActuel === 'inscription'"
-            @switchToLogin="modeActuel = 'connexion'"
-          />
+        <div>
+          <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+            Se connecter
+          </button>
         </div>
-      </div>
+      </form>
 
-      <!-- Informations supplémentaires -->
-      <div class="mt-12 text-center">
-        <div class="bg-white rounded-lg p-6 shadow-sm border max-w-2xl mx-auto">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Pourquoi créer un compte ?</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div class="text-center">
-              <div class="w-10 h-10 bg-orange text-white rounded-lg flex items-center justify-center mx-auto mb-2">
-                <i class="bi bi-lightbulb"></i>
-              </div>
-              <h4 class="font-medium text-gray-900 mb-1">Proposer des projets</h4>
-              <p class="text-gray-600">Soumettez vos idées pour améliorer votre quartier</p>
+      <!-- Formulaire d'Inscription -->
+      <form v-else class="mt-8 space-y-6" @submit.prevent="handleRegister">
+         <div class="rounded-md shadow-sm space-y-2">
+            <input name="nom" type="text" required placeholder="Nom complet" class="input-field">
+            <input name="email" type="email" required placeholder="Adresse email" class="input-field">
+            <input name="password" type="password" required placeholder="Mot de passe" class="input-field">
+            <input name="telephone" type="tel" required placeholder="Numéro de téléphone" class="input-field">
+            <input name="quartier" type="text" required placeholder="Quartier de résidence" class="input-field">
+            <div class="pt-2">
+              <label class="block text-sm font-medium text-gray-700">CNI (Recto et Verso)</label>
+              <input name="cni" type="file" multiple required class="input-file">
             </div>
-            <div class="text-center">
-              <div class="w-10 h-10 bg-vert text-white rounded-lg flex items-center justify-center mx-auto mb-2">
-                <i class="bi bi-hand-thumbs-up"></i>
-              </div>
-              <h4 class="font-medium text-gray-900 mb-1">Voter pour les projets</h4>
-              <p class="text-gray-600">Choisissez les initiatives qui vous tiennent à cœur</p>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Facture d'électricité</label>
+              <input name="facture" type="file" required class="input-file">
             </div>
-            <div class="text-center">
-              <div class="w-10 h-10 bg-primary-color text-white rounded-lg flex items-center justify-center mx-auto mb-2">
-                <i class="bi bi-graph-up"></i>
-              </div>
-              <h4 class="font-medium text-gray-900 mb-1">Suivre les résultats</h4>
-              <p class="text-gray-600">Consultez l'avancement des projets sélectionnés</p>
-            </div>
-          </div>
         </div>
-      </div>
+        <div>
+          <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+            S'inscrire
+          </button>
+        </div>
+      </form>
+
     </div>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import LoginForm from '@/components/auth/LoginForm.vue'
-import RegisterForm from '@/components/auth/RegisterForm.vue'
+<script setup>
+import { ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'vue-router'
 
-export default {
-  name: 'AuthPage',
-  components: {
-    LoginForm,
-    RegisterForm
-  },
-  setup() {
-    const router = useRouter()
-    const route = useRoute()
-    
-    const modeActuel = ref('connexion')
+const authStore = useAuthStore()
+const router = useRouter()
 
-    // Vérifier le mode depuis la route
-    onMounted(() => {
-      if (route.query.mode === 'inscription') {
-        modeActuel.value = 'inscription'
-      }
-    })
+const isRegisterMode = ref(false)
 
-    const retourAccueil = () => {
-      router.push('/')
-    }
+const toggleMode = () => {
+  isRegisterMode.value = !isRegisterMode.value
+}
 
-    return {
-      modeActuel,
-      retourAccueil
-    }
+const handleLogin = async (event) => {
+  const formData = new FormData(event.target)
+  const credentials = Object.fromEntries(formData.entries())
+  const success = await authStore.login(credentials)
+  if (success) {
+    // Redirection gérée par le routeur
+    router.push('/') 
+  }
+}
+
+const handleRegister = async (event) => {
+  const formData = new FormData(event.target)
+  const userData = Object.fromEntries(formData.entries())
+  const success = await authStore.register(userData)
+  if (success) {
+    // Redirection gérée par le routeur
+    router.push('/')
   }
 }
 </script>
 
 <style scoped>
-.fade-in {
-  animation: fadeIn 0.6s ease-out;
+.input-field {
+  @apply appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm;
 }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-}
-
-.duration-300 {
-  transition-duration: 300ms;
+.input-file {
+    @apply block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100;
 }
 </style>

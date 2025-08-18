@@ -24,7 +24,18 @@ class Database {
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         } catch(PDOException $exception) {
-            echo "Erreur de connexion : " . $exception->getMessage();
+            // Return JSON error instead of HTML
+            if (!headers_sent()) {
+                header('Content-Type: application/json');
+                http_response_code(500);
+            }
+            $error = [
+                'success' => false,
+                'message' => 'Erreur de connexion à la base de données',
+                'details' => MODE_DEBUG ? $exception->getMessage() : null
+            ];
+            echo json_encode($error);
+            exit();
         }
         
         return $this->conn;

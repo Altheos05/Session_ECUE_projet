@@ -1,0 +1,422 @@
+/* E-Justice Inspired Design System */
+/* Based on official Ivorian government website design patterns */
+
+:root {
+  /* E-justice Color Palette */
+  --ej-primary-orange: #f77f00;
+  --ej-primary-orange-hover: #e56f00;
+  --ej-primary-orange-light: #ffa640;
+  --ej-secondary-blue: #003566;
+  --ej-secondary-blue-light: #0077be;
+  --ej-white: #ffffff;
+  --ej-gray-50: #f8f9fa;
+  --ej-gray-100: #e9ecef;
+  --ej-gray-200: #dee2e6;
+  --ej-gray-300: #ced4da;
+  --ej-gray-600: #6c757d;
+  --ej-gray-800: #343a40;
+  --ej-gray-900: #212529;
+  --ej-success: #28a745;
+  --ej-warning: #ffc107;
+  --ej-danger: #dc3545;
+  
+  /* E-justice Typography */
+  --ej-font-primary: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ej-font-secondary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Layout Constants */
+  --ej-max-width: 1400px;
+  --ej-header-height: 80px;
+  --ej-border-radius: 8px;
+  --ej-border-radius-lg: 12px;
+  --ej-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --ej-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --ej-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+  
+  /* Transitions */
+  --ej-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Global Typography */
+body {
+  font-family: var(--ej-font-primary);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ej-gray-800);
+  background-color: var(--ej-gray-50);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--ej-font-primary);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ej-gray-900);
+  margin-bottom: 1rem;
+}
+
+h1 { font-size: 2.5rem; font-weight: 700; }
+h2 { font-size: 2rem; font-weight: 600; }
+h3 { font-size: 1.5rem; font-weight: 600; }
+h4 { font-size: 1.25rem; font-weight: 500; }
+h5 { font-size: 1.125rem; font-weight: 500; }
+h6 { font-size: 1rem; font-weight: 500; }
+
+/* E-justice Header Styles */
+.ej-header {
+  background: var(--ej-white);
+  border-bottom: 1px solid var(--ej-gray-200);
+  box-shadow: var(--ej-shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: var(--ej-header-height);
+}
+
+.ej-header-container {
+  max-width: var(--ej-max-width);
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ej-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--ej-gray-900);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.ej-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--ej-primary-orange);
+  border-radius: var(--ej-border-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ej-white);
+  font-size: 1.25rem;
+}
+
+/* Navigation Styles */
+.ej-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.ej-nav-link {
+  color: var(--ej-gray-800);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: var(--ej-border-radius);
+  transition: var(--ej-transition);
+  position: relative;
+}
+
+.ej-nav-link:hover {
+  color: var(--ej-primary-orange);
+  background-color: rgba(247, 127, 0, 0.1);
+}
+
+.ej-nav-link.active {
+  color: var(--ej-primary-orange);
+  background-color: rgba(247, 127, 0, 0.1);
+}
+
+/* Button Styles */
+.ej-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: var(--ej-border-radius);
+  font-family: var(--ej-font-primary);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--ej-transition);
+  box-shadow: var(--ej-shadow-sm);
+}
+
+.ej-btn-primary {
+  background: var(--ej-primary-orange);
+  color: var(--ej-white);
+}
+
+.ej-btn-primary:hover {
+  background: var(--ej-primary-orange-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--ej-shadow-md);
+}
+
+.ej-btn-secondary {
+  background: var(--ej-white);
+  color: var(--ej-gray-800);
+  border: 1px solid var(--ej-gray-300);
+}
+
+.ej-btn-secondary:hover {
+  background: var(--ej-gray-50);
+  border-color: var(--ej-primary-orange);
+  color: var(--ej-primary-orange);
+}
+
+.ej-btn-outline {
+  background: transparent;
+  color: var(--ej-primary-orange);
+  border: 2px solid var(--ej-primary-orange);
+}
+
+.ej-btn-outline:hover {
+  background: var(--ej-primary-orange);
+  color: var(--ej-white);
+}
+
+/* Card Styles */
+.ej-card {
+  background: var(--ej-white);
+  border-radius: var(--ej-border-radius-lg);
+  box-shadow: var(--ej-shadow-sm);
+  padding: 1.5rem;
+  transition: var(--ej-transition);
+  border: 1px solid var(--ej-gray-200);
+}
+
+.ej-card:hover {
+  box-shadow: var(--ej-shadow-md);
+  transform: translateY(-2px);
+}
+
+.ej-card-header {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ej-gray-200);
+}
+
+.ej-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ej-gray-900);
+  margin: 0;
+}
+
+/* Container Styles */
+.ej-container {
+  max-width: var(--ej-max-width);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.ej-section {
+  padding: 3rem 0;
+}
+
+/* Form Styles */
+.ej-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.ej-label {
+  display: block;
+  font-weight: 500;
+  color: var(--ej-gray-800);
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.ej-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ej-gray-300);
+  border-radius: var(--ej-border-radius);
+  font-family: var(--ej-font-secondary);
+  font-size: 0.95rem;
+  transition: var(--ej-transition);
+  background: var(--ej-white);
+}
+
+.ej-input:focus {
+  outline: none;
+  border-color: var(--ej-primary-orange);
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1);
+}
+
+.ej-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Alert Styles */
+.ej-alert {
+  padding: 1rem 1.25rem;
+  border-radius: var(--ej-border-radius);
+  margin-bottom: 1rem;
+  border-left: 4px solid;
+}
+
+.ej-alert-success {
+  background: rgba(40, 167, 69, 0.1);
+  border-color: var(--ej-success);
+  color: #155724;
+}
+
+.ej-alert-warning {
+  background: rgba(255, 193, 7, 0.1);
+  border-color: var(--ej-warning);
+  color: #856404;
+}
+
+.ej-alert-danger {
+  background: rgba(220, 53, 69, 0.1);
+  border-color: var(--ej-danger);
+  color: #721c24;
+}
+
+/* Badge Styles */
+.ej-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.ej-badge-primary {
+  background: var(--ej-primary-orange);
+  color: var(--ej-white);
+}
+
+.ej-badge-secondary {
+  background: var(--ej-gray-200);
+  color: var(--ej-gray-800);
+}
+
+.ej-badge-success {
+  background: var(--ej-success);
+  color: var(--ej-white);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .ej-container {
+    padding: 0 1rem;
+  }
+  
+  .ej-header-container {
+    padding: 0 1rem;
+  }
+  
+  .ej-nav {
+    gap: 1rem;
+  }
+  
+  .ej-nav-link {
+    padding: 0.5rem;
+  }
+  
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.75rem; }
+  h3 { font-size: 1.25rem; }
+}
+
+/* Accessibility Enhancements */
+.ej-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus styles for accessibility */
+.ej-btn:focus,
+.ej-input:focus,
+.ej-nav-link:focus {
+  outline: 2px solid var(--ej-primary-orange);
+  outline-offset: 2px;
+}
+
+/* Loading states */
+.ej-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.ej-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid var(--ej-gray-300);
+  border-top-color: var(--ej-primary-orange);
+  border-radius: 50%;
+  animation: ej-spin 1s linear infinite;
+}
+
+@keyframes ej-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* CSRF Token Hidden Input */
+.ej-csrf-token {
+  display: none;
+}
+
+/* Government Branding */
+.ej-gov-seal {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(45deg, var(--ej-primary-orange), var(--ej-primary-orange-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ej-white);
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
+/* Performance Optimizations */
+.ej-card,
+.ej-btn,
+.ej-input {
+  will-change: transform, box-shadow;
+}
+
+/* Print Styles */
+@media print {
+  .ej-header,
+  .ej-nav,
+  .ej-btn {
+    display: none !important;
+  }
+  
+  .ej-card {
+    box-shadow: none;
+    border: 1px solid var(--ej-gray-300);
+  }
+}

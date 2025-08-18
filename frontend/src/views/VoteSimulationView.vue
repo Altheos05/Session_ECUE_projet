@@ -510,7 +510,7 @@ const lancerSimulation = async () => {
 
 const chargerStatistiques = async () => {
   try {
-    const response = await statistiquesAPI.obtenir()
+    const response = await statistiquesAPI.obtenirGenerales()
     if (response.success) {
       statistiques.value = {
         ...statistiques.value,

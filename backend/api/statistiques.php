@@ -64,7 +64,7 @@ class StatistiquesAPI {
             $stmt = $this->conn->prepare($sqlBudget);
             $stmt->execute();
             $budgetResult = $stmt->fetch();
-            $stats['budget_total'] = $budgetResult ? (int) $budgetResult['valeur'] : BUDGET_TOTAL_DEFAULT;
+            $stats['budget_total'] = $budgetResult ? (int) $budgetResult['valeur'] : BUDGET_MUNICIPAL_DEFAUT;
 
             // Budget utilisé (somme des projets validés)
             $sqlBudgetUtilise = "SELECT COALESCE(SUM(cout_estime), 0) as total FROM projets WHERE statut = 'valide'";
@@ -188,6 +188,56 @@ class StatistiquesAPI {
             repondreErreur('Erreur lors de la récupération de l\'activité récente', 500, $e->getMessage());
         }
     }
+
+    /**
+     * Obtenir les statistiques personnelles d'un utilisateur
+     */
+    public function obtenirStatistiquesPersonnelles($utilisateurId) {
+        try {
+            $stats = [];
+
+            // Nombre de projets soumis par l'utilisateur
+            $sqlProjets = "SELECT COUNT(*) as total FROM projets WHERE utilisateur_id = :utilisateur_id";
+            $stmt = $this->conn->prepare($sqlProjets);
+            $stmt->bindValue(':utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $stmt->execute();
+            $stats['nb_projets_soumis'] = (int) $stmt->fetch()['total'];
+
+            // Nombre de votes effectués par l'utilisateur
+            $sqlVotes = "SELECT COUNT(*) as total FROM votes WHERE utilisateur_id = :utilisateur_id";
+            $stmt = $this->conn->prepare($sqlVotes);
+            $stmt->bindValue(':utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $stmt->execute();
+            $stats['nb_votes_effectues'] = (int) $stmt->fetch()['total'];
+
+            // Nombre de commentaires postés
+            $sqlCommentaires = "SELECT COUNT(*) as total FROM commentaires WHERE utilisateur_id = :utilisateur_id AND statut = 'actif'";
+            $stmt = $this->conn->prepare($sqlCommentaires);
+            $stmt->bindValue(':utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $stmt->execute();
+            $stats['nb_commentaires'] = (int) $stmt->fetch()['total'];
+
+            // Projets validés de l'utilisateur
+            $sqlProjetsValides = "SELECT COUNT(*) as total FROM projets WHERE utilisateur_id = :utilisateur_id AND statut = 'valide'";
+            $stmt = $this->conn->prepare($sqlProjetsValides);
+            $stmt->bindValue(':utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $stmt->execute();
+            $stats['nb_projets_valides'] = (int) $stmt->fetch()['total'];
+
+            // Date de dernière activité
+            $sqlDerniereActivite = "SELECT MAX(date_operation) as derniere_activite FROM journal_activite WHERE utilisateur_id = :utilisateur_id";
+            $stmt = $this->conn->prepare($sqlDerniereActivite);
+            $stmt->bindValue(':utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $stmt->execute();
+            $result = $stmt->fetch();
+            $stats['derniere_activite'] = $result['derniere_activite'];
+
+            repondreSucces($stats);
+
+        } catch (Exception $e) {
+            repondreErreur('Erreur lors de la récupération des statistiques personnelles', 500, $e->getMessage());
+        }
+    }
 }
 
 // Traitement des requêtes
@@ -206,6 +256,14 @@ switch ($_SERVER['REQUEST_METHOD']) {
                 break;
             case 'activite':
                 $api->obtenirActiviteRecente();
+                break;
+            case 'personnelles':
+                $utilisateurId = $_GET['utilisateur_id'] ?? null;
+                if (!$utilisateurId) {
+                    repondreErreur('ID utilisateur requis', 400);
+                } else {
+                    $api->obtenirStatistiquesPersonnelles($utilisateurId);
+                }
                 break;
             default:
                 repondreErreur('Action non reconnue', 400);

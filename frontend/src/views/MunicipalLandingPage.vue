@@ -1,75 +1,151 @@
 <template>
-    <div class="min-h-screen light-theme overflow-x-hidden overflow-y-auto">
-        <!-- Navigation -->
-        <Navbar />
-
-        <!-- Hero Section -->
-        <section id="hero" class="hero-section-subventions">
-            <div class="container mx-auto px-4">
-                <div class="grid lg:grid-cols-2 gap-8 items-center min-h-screen">
-                    <!-- Images à gauche -->
-                    <div class="relative h-[600px] order-2 lg:order-1">
-                        <PlaceholderImage 
-                          text="Citoyens d'Abidjan" 
-                          class="absolute w-[70%] slide-left image-1"
-                          icon="bi bi-people-fill"
-                        />
-                        <PlaceholderImage 
-                          text="Projets Municipaux" 
-                          class="absolute w-[70%] slide-right image-2"
-                          icon="bi bi-building"
-                        />
-                        <PlaceholderImage 
-                          text="Vote Démocratique" 
-                          class="absolute w-[70%] slide-left image-3"
-                          icon="bi bi-hand-thumbs-up"
-                        />
-                        <PlaceholderImage 
-                          text="Développement Local" 
-                          class="absolute w-[80%] zoom-in image-4"
-                          icon="bi bi-geo-alt-fill"
-                        />
+    <div class="design-showcase">
+        <!-- Header avec glassmorphism -->
+        <header class="glass-navbar sticky top-0 z-50">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-orange-ci to-vert-ci rounded-xl flex items-center justify-center">
+                            <i class="bi bi-bank2 text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="heading-widget text-white">Budget Participatif Municipal</h1>
+                            <p class="text-micro text-white/70">Abidjan - Côte d'Ivoire</p>
+                        </div>
                     </div>
+                    
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a href="#process" class="text-white/80 hover:text-white transition-colors">Processus</a>
+                        <a href="#services" class="text-white/80 hover:text-white transition-colors">Services</a>
+                        <a href="#team" class="text-white/80 hover:text-white transition-colors">Équipe</a>
+                        <router-link to="/auth" class="btn-creative">
+                            <i class="bi bi-person-circle me-2"></i>
+                            Se Connecter
+                        </router-link>
+                    </nav>
+                </div>
+            </div>
+        </header>
 
-                    <!-- Contenu textuel à droite -->
-                    <div class="order-1 lg:order-2 lg:pl-8">
-                        <h1 class="title creative text-6xl md:text-8xl font-bold mb-6">
-                            <span class="text-light-text">Participez</span> 
-                            <span class="text-gradient-ci solution">Décidez</span>
-                            <span class="text-gradient-orange">Transformez</span>
+        <!-- Section Hero avec animations et images dans cadres -->
+        <section class="relative min-h-screen flex items-center overflow-hidden">
+            <!-- Patterns africains en arrière-plan -->
+            <div class="pattern-kente absolute inset-0"></div>
+            <div class="morphing-shape absolute top-20 right-20 w-64 h-64 opacity-20"></div>
+            
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    <div class="space-y-8">
+                        <h1 class="heading-hero text-gradient-animated">
+                            <span class="block">Participez</span>
+                            <span class="block">Décidez</span>
+                            <span class="block">Transformez</span>
                         </h1>
-                        <p class="text-xl light-text-soft leading-relaxed mb-8 max-w-lg animate_content">
+                        <p class="text-lead">
                             Proposez vos projets, votez pour ceux qui vous tiennent à cœur et suivez la réalisation 
                             des initiatives citoyennes dans votre commune d'Abidjan. Ensemble, construisons l'avenir 
                             de notre territoire avec un budget participatif transparent et démocratique.
                         </p>
                         
-                        <!-- Call to Action Buttons -->
-                        <div class="flex flex-col sm:flex-row gap-4 mb-8">
-                            <router-link to="/auth" class="btn-primary-orange px-8 py-4 rounded-full text-lg font-semibold hover:scale-105 transition-transform duration-300 text-center">
-                                Rejoindre la plateforme
-                            </router-link>
-                            <router-link to="#process" class="btn-outline-orange px-8 py-4 rounded-full text-lg font-semibold hover:scale-105 transition-transform duration-300 text-center">
-                                Découvrir le processus
-                            </router-link>
+                        <!-- Statistiques avec glassmorphism -->
+                        <div class="grid grid-cols-3 gap-6">
+                            <div class="glass-card p-6 text-center hover-lift">
+                                <div class="stat-number-typography text-gradient-primary">{{ formatBudget(stats.budget) }}</div>
+                                <div class="stat-label-typography">Budget FCFA</div>
+                            </div>
+                            <div class="glass-card p-6 text-center hover-lift">
+                                <div class="stat-number-typography text-gradient-primary">{{ stats.projets }}</div>
+                                <div class="stat-label-typography">Projets</div>
+                            </div>
+                            <div class="glass-card p-6 text-center hover-lift">
+                                <div class="stat-number-typography text-gradient-primary">{{ stats.citoyens }}</div>
+                                <div class="stat-label-typography">Citoyens</div>
+                            </div>
                         </div>
                         
-                        <div class="hidden lg:block mt-16 float-animation">
-                            <PlaceholderImage 
-                              text="Processus Démocratique" 
-                              width="80px" 
-                              height="80px" 
-                              class="scroll mx-auto opacity-60" 
-                              icon="bi bi-arrow-repeat"
-                            />
+                        <!-- Boutons créatifs -->
+                        <div class="flex flex-wrap gap-4">
+                            <router-link to="/auth" class="btn-creative btn-lg ripple-effect">
+                                <i class="bi bi-person-plus me-2"></i>
+                                Rejoindre la Plateforme
+                            </router-link>
+                            <a href="#process" class="btn-wave btn-lg">
+                                <i class="bi bi-arrow-down me-2"></i>
+                                Découvrir le Processus
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Visualisation avec images dans cadres contournés -->
+                    <div class="relative">
+                        <!-- Image principale avec cadre glassmorphism -->
+                        <div class="image-frame-glass mb-8">
+                            <div class="image-content">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=500&h=400&fit=crop&crop=center" 
+                                    alt="Vue aérienne d'Abidjan - Développement urbain"
+                                    class="w-full h-64 object-cover"
+                                />
+                                <div class="project-image-overlay">
+                                    <h3 class="text-xl font-bold mb-2">Abidjan 2030</h3>
+                                    <p class="text-sm opacity-90">Vision de développement urbain durable</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Galerie d'images avec cadres créatifs -->
+                        <div class="grid grid-cols-3 gap-4">
+                            <!-- Cadre hexagonal -->
+                            <div class="image-frame-hexagon">
+                                <div class="image-content">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=200&h=200&fit=crop&crop=center" 
+                                        alt="École moderne en Côte d'Ivoire"
+                                    />
+                                </div>
+                            </div>
+                            
+                            <!-- Cadre circulaire animé -->
+                            <div class="image-frame-circle">
+                                <div class="image-content">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=200&h=200&fit=crop&crop=center" 
+                                        alt="Centre de santé communautaire"
+                                    />
+                                </div>
+                            </div>
+                            
+                            <!-- Cadre avec effet glow -->
+                            <div class="image-frame-glow">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop&crop=center" 
+                                    alt="Infrastructure routière moderne"
+                                    class="w-full h-32 object-cover rounded-lg"
+                                />
+                            </div>
+                        </div>
+                        
+                        <!-- Éléments flottants avec avatars -->
+                        <div class="absolute inset-0">
+                            <div class="avatar-frame avatar-frame-status floating-complex absolute top-10 left-10">
+                                <div class="avatar-content">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" 
+                                        alt="Citoyen engagé"
+                                    />
+                                </div>
+                            </div>
+                            <div class="avatar-frame avatar-frame-status floating-complex absolute bottom-20 right-10" style="animation-delay: 1s;">
+                                <div class="avatar-content">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1494790108755-2616c9c6b8b7?w=80&h=80&fit=crop&crop=face" 
+                                        alt="Représentante municipale"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Shape decorative -->
-            <div class="absolute right-40 top-60 w-32 h-32 opacity-20">
-                <div class="w-full h-full bg-gradient-to-r from-orange-ci to-vert-ci rounded-full blur-xl float-animation shape-1"></div>
             </div>
         </section>
 
@@ -85,84 +161,106 @@
             </div>
         </section>
 
-        <!-- Process Section -->
-        <section id="process" class="py-20 px-4">
-            <div class="max-w-7xl mx-auto pt-32 pb-28">
-                <div class="mb-16">
-                    <h2 class="text-4xl md:text-6xl font-bold mb-6 light-text max-w-4xl leading-tight title-anim">
-                        Les 4 étapes pour <br>
-                        participer au budget <br>
-                        de votre commune
-                    </h2>
+        <!-- Process Section avec design moderne -->
+        <section id="process" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="heading-section mb-6">Les 4 Étapes pour Participer</h2>
+                    <p class="text-lead max-w-3xl mx-auto">
+                        Découvrez comment participer activement au développement de votre commune 
+                        à travers notre processus démocratique transparent
+                    </p>
+                </div>
+                
+                <!-- Filtres avec neumorphism -->
+                <div class="flex justify-center mb-12">
+                    <div class="neuro-card p-2 inline-flex gap-2">
+                        <router-link to="/auth" class="neuro-button px-6 py-3 bg-orange-ci text-white">
+                            <i class="bi bi-person-plus me-2"></i>
+                            Rejoindre
+                        </router-link>
+                        <a href="#services" class="neuro-button px-6 py-3">
+                            <i class="bi bi-eye me-2"></i>
+                            Services
+                        </a>
+                    </div>
                 </div>
 
-                <div class="grid lg:grid-cols-12 gap-8">
-                    <div class="flex flex-wrap gap-4">
-                        <button class="btn-primary-orange btn-lg">
-                            <i class="bi bi-plus-circle me-2"></i>
-                            Proposer un Projet
-                        </button>
-                        <button class="btn-outline-orange btn-lg">
-                            <i class="bi bi-eye me-2"></i>
-                            Découvrir les Projets
-                        </button>
-                        <router-link to="/design-showcase" class="btn-outline-orange btn-lg">
-                            <i class="bi bi-palette me-2"></i>
-                            Design Showcase
-                        </router-link>
-                    </div>
-
-                    <div class="lg:col-span-5">
-                        <div class="text-anim space-y-6">
-                            <div class="process-step">
-                                <div class="flex items-center mb-3">
-                                    <span class="w-8 h-8 bg-gradient-to-r from-orange-ci to-vert-ci rounded-full flex items-center justify-center text-white font-bold mr-4">1</span>
-                                    <h3 class="text-xl font-semibold light-text">Inscription</h3>
-                                </div>
-                                <p class="text-lg light-text-soft leading-relaxed ml-12">
-                                    Créez votre compte avec vos justificatifs (CNI et facture d'électricité) pour validation par la municipalité.
-                                </p>
-                            </div>
-
-                            <div class="process-step">
-                                <div class="flex items-center mb-3">
-                                    <span class="w-8 h-8 bg-gradient-to-r from-vert-ci to-orange-ci rounded-full flex items-center justify-center text-white font-bold mr-4">2</span>
-                                    <h3 class="text-xl font-semibold light-text">Proposition</h3>
-                                </div>
-                                <p class="text-lg light-text-soft leading-relaxed ml-12">
-                                    Soumettez vos idées de projets pour améliorer votre quartier et votre commune.
-                                </p>
-                            </div>
-
-                            <div class="process-step">
-                                <div class="flex items-center mb-3">
-                                    <span class="w-8 h-8 bg-gradient-to-r from-orange-ci to-vert-ci rounded-full flex items-center justify-center text-white font-bold mr-4">3</span>
-                                    <h3 class="text-xl font-semibold light-text">Vote</h3>
-                                </div>
-                                <p class="text-lg light-text-soft leading-relaxed ml-12">
-                                    Votez pour les projets qui vous semblent prioritaires dans la limite du budget alloué.
-                                </p>
-                            </div>
-
-                            <div class="process-step">
-                                <div class="flex items-center mb-3">
-                                    <span class="w-8 h-8 bg-gradient-to-r from-vert-ci to-orange-ci rounded-full flex items-center justify-center text-white font-bold mr-4">4</span>
-                                    <h3 class="text-xl font-semibold light-text">Réalisation</h3>
-                                </div>
-                                <p class="text-lg light-text-soft leading-relaxed ml-12">
-                                    Suivez la mise en œuvre des projets sélectionnés et leur impact sur votre commune.
-                                </p>
+                <!-- Grid de processus avec design moderne -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="neuro-card p-8 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-orange-ci">1</span>
+                        </div>
+                        <h3 class="heading-widget mb-4 text-orange-ci">Inscription</h3>
+                        <p class="text-body-enhanced mb-4">
+                            Créez votre compte avec vos justificatifs (CNI et facture d'électricité) 
+                            pour validation par la municipalité.
+                        </p>
+                        <div class="image-frame-circle mx-auto" style="width: 80px; height: 80px;">
+                            <div class="image-content">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" 
+                                    alt="Inscription citoyen"
+                                />
                             </div>
                         </div>
                     </div>
-
-                    <div class="lg:col-span-3">
-                        <PlaceholderImage 
-                          text="Projets réalisés" 
-                          height="320px"
-                          class="w-full object-cover rounded-xl shadow-lg"
-                          icon="bi bi-check-circle-fill"
-                        />
+                    
+                    <div class="neuro-card p-8 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-vert-ci">2</span>
+                        </div>
+                        <h3 class="heading-widget mb-4 text-vert-ci">Proposition</h3>
+                        <p class="text-body-enhanced mb-4">
+                            Soumettez vos idées de projets pour améliorer votre quartier 
+                            et votre commune.
+                        </p>
+                        <div class="image-frame-hexagon mx-auto" style="width: 80px; height: 80px;">
+                            <div class="image-content">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=80&h=80&fit=crop&crop=center" 
+                                    alt="Proposition projet"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="neuro-card p-8 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-orange-ci">3</span>
+                        </div>
+                        <h3 class="heading-widget mb-4 text-orange-ci">Vote</h3>
+                        <p class="text-body-enhanced mb-4">
+                            Votez pour les projets qui vous semblent prioritaires 
+                            dans la limite du budget alloué.
+                        </p>
+                        <div class="image-frame-glow mx-auto" style="width: 80px; height: 80px;">
+                            <img 
+                                src="https://images.unsplash.com/photo-1494790108755-2616c9c6b8b7?w=80&h=80&fit=crop&crop=face" 
+                                alt="Vote démocratique"
+                                class="w-full h-full object-cover rounded-lg"
+                            />
+                        </div>
+                    </div>
+                    
+                    <div class="neuro-card p-8 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-vert-ci">4</span>
+                        </div>
+                        <h3 class="heading-widget mb-4 text-vert-ci">Réalisation</h3>
+                        <p class="text-body-enhanced mb-4">
+                            Suivez la mise en œuvre des projets sélectionnés 
+                            et leur impact sur votre commune.
+                        </p>
+                        <div class="image-frame-circle mx-auto" style="width: 80px; height: 80px;">
+                            <div class="image-content">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=80&h=80&fit=crop&crop=center" 
+                                    alt="Réalisation projet"
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -173,193 +271,238 @@
             </div>
         </section>
 
-        <!-- Services Section -->
-        <section id="services" class="py-20 px-4">
-            <div class="max-w-7xl mx-auto">
-                <div class="space-y-12 animation_service_7">
-                    <div
-                        v-for="(service, index) in services"
+        <!-- Services Section avec design moderne -->
+        <section id="services" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="heading-section mb-6">Nos Services</h2>
+                    <p class="text-lead max-w-3xl mx-auto">
+                        Découvrez nos services innovants pour une participation citoyenne 
+                        moderne et transparente
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div 
+                        v-for="(service, index) in services" 
                         :key="index"
-                        class="service-item light-card p-8 rounded-xl hover:scale-[1.02] transition-all duration-500 animate-slide-in border-l-4 border-orange-ci"
-                        :style="{ animationDelay: `${index * 0.1}s` }"
+                        class="project-card-premium interactive-card hover-lift"
                     >
-                        <div class="grid lg:grid-cols-12 gap-6 items-center">
-                            <div class="lg:col-span-8">
-                                <h3 class="text-3xl md:text-4xl font-bold mb-4 service-title-7">
-                                    <span class="light-text">{{ service.title.split(' ')[0] }}</span>
-                                    <span class="text-gradient-orange ml-2">{{ service.title.split(' ').slice(1).join(' ') }}</span>
-                                </h3>
-                                <p class="text-lg light-text-soft leading-relaxed mb-6">
-                                    {{ service.description }}
-                                </p>
-                                <ul class="space-y-2">
-                                    <li
-                                        v-for="feature in service.features"
-                                        :key="feature"
-                                        class="flex items-center text-light-text-soft"
-                                    >
-                                        <span class="w-2 h-2 bg-orange-ci rounded-full mr-3"></span>
-                                        {{ feature }}
-                                    </li>
-                                </ul>
+                        <div class="project-image-frame">
+                            <img 
+                                :src="service.imageUrl" 
+                                :alt="service.title"
+                                class="w-full h-full object-cover"
+                            />
+                            <div class="absolute top-4 right-4">
+                                <div class="glass-card p-2">
+                                    <i :class="service.icon + ' text-white text-xl'"></i>
+                                </div>
                             </div>
-                            <div class="lg:col-span-4 flex items-center justify-center">
-                                <ServiceIcon :icon="service.icon" />
+                            <div class="project-image-overlay">
+                                <h3 class="text-xl font-bold mb-2">{{ service.title }}</h3>
+                                <p class="text-sm opacity-90">{{ service.subtitle }}</p>
                             </div>
+                        </div>
+                        
+                        <div class="project-card-content">
+                            <p class="project-card-description-premium mb-4">{{ service.description }}</p>
+                            
+                            <ul class="space-y-2 mb-6">
+                                <li
+                                    v-for="feature in service.features"
+                                    :key="feature"
+                                    class="flex items-center text-body-enhanced"
+                                >
+                                    <div class="w-2 h-2 bg-orange-ci rounded-full mr-3"></div>
+                                    {{ feature }}
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="project-card-footer-premium">
+                            <button class="btn-magnetic text-orange-ci hover:text-orange-ci-dark">
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Statistics Section -->
-        <section class="py-20 px-4">
-            <div class="max-w-7xl mx-auto">
-                <div class="grid lg:grid-cols-2 gap-12 items-center inherit_row">
-                    <div class="award-top-7">
-                        <div class="award-counter fade_bottom_2 text-center lg:text-left">
-                            <h2 class="text-6xl md:text-8xl font-bold text-gradient-orange counter-number">{{ stats.projets }}+</h2>
-                            <p class="text-xl light-text-soft">Projets Soumis</p>
+        <!-- Statistics Section avec design moderne -->
+        <section class="py-20" style="background: #f0f0f3;">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="heading-section">Nos Réalisations</h2>
+                    <p class="text-lead">Des chiffres qui témoignent de notre impact sur Abidjan</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="neuro-card p-8 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-lightbulb-fill text-orange-ci text-2xl"></i>
                         </div>
+                        <div class="stat-number-typography text-gradient-primary">{{ stats.projets }}+</div>
+                        <div class="stat-label-typography">Projets Soumis</div>
                     </div>
                     
-                    <div class="award-video-7">
-                        <PlaceholderImage 
-                          text="Statistiques Budget Participatif" 
-                          height="256px"
-                          class="w-full object-cover rounded-2xl shadow-lg zoom-in"
-                          icon="bi bi-bar-chart-fill"
-                        />
+                    <div class="neuro-card p-8 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-people-fill text-vert-ci text-2xl"></i>
+                        </div>
+                        <div class="stat-number-typography text-gradient-primary">{{ stats.citoyens }}+</div>
+                        <div class="stat-label-typography">Citoyens Inscrits</div>
+                    </div>
+                    
+                    <div class="neuro-card p-8 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-currency-exchange text-orange-ci text-2xl"></i>
+                        </div>
+                        <div class="stat-number-typography text-gradient-primary">{{ formatBudget(stats.budget) }}</div>
+                        <div class="stat-label-typography">Budget Alloué</div>
+                    </div>
+                    
+                    <div class="neuro-card p-8 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-geo-alt text-vert-ci text-2xl"></i>
+                        </div>
+                        <div class="stat-number-typography text-gradient-primary">{{ stats.quartiers }}</div>
+                        <div class="stat-label-typography">Quartiers Participants</div>
                     </div>
                 </div>
-
-                <!-- Additional Stats -->
-                <div class="grid md:grid-cols-3 gap-8 mt-16">
-                    <div class="text-center">
-                        <h3 class="text-4xl font-bold text-gradient-ci mb-2">{{ stats.citoyens }}+</h3>
-                        <p class="text-lg light-text-soft">Citoyens Inscrits</p>
-                    </div>
-                    <div class="text-center">
-                        <h3 class="text-4xl font-bold text-gradient-orange mb-2">{{ formatBudget(stats.budget) }}</h3>
-                        <p class="text-lg light-text-soft">Budget Alloué</p>
-                    </div>
-                    <div class="text-center">
-                        <h3 class="text-4xl font-bold text-gradient-ci mb-2">{{ stats.quartiers }}</h3>
-                        <p class="text-lg light-text-soft">Quartiers Participants</p>
+                
+                <!-- Image avec cadre glassmorphism -->
+                <div class="mt-16 max-w-4xl mx-auto">
+                    <div class="image-frame-glass">
+                        <div class="image-content">
+                            <img 
+                                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=400&fit=crop&crop=center" 
+                                alt="Statistiques Budget Participatif - Vue d'Abidjan"
+                                class="w-full h-64 object-cover"
+                            />
+                            <div class="project-image-overlay">
+                                <h3 class="text-2xl font-bold mb-2">Impact sur Abidjan</h3>
+                                <p class="opacity-90">Transformation urbaine grâce à la participation citoyenne</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Team Section -->
-        <section id="team" class="py-20 px-4">
-            <div class="max-w-7xl mx-auto">
-                <h2 class="expert-title text-[80px] md:text-[120px] lg:text-[160px] font-medium leading-[0.9] uppercase text-center light-text animate-fade-in mb-16">
-                    Équipe
-                </h2>
-                
-                <div class="max-w-md ml-auto mb-20 pr-8">
-                    <p class="text-lg light-text-soft leading-relaxed text-anim">
+        <!-- Team Section avec design moderne -->
+        <section id="team" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="heading-section mb-6">Notre Équipe</h2>
+                    <p class="text-lead max-w-3xl mx-auto">
                         Notre équipe de développement allie expertise technique et connaissance du contexte municipal ivoirien. 
                         Nous nous engageons à créer des solutions qui renforcent la démocratie participative et 
                         améliorent la gouvernance locale à Abidjan.
                     </p>
                 </div>
-
-                <div class="team-items space-y-0">
+                
+                <div class="grid md:grid-cols-3 gap-8">
                     <div
                         v-for="(expert, index) in experts"
                         :key="index"
-                        class="expert-item group relative border-b-4 border-gray-300 py-6 cursor-pointer transition-all duration-300 hover:border-orange-ci fade_bottom_3"
-                        :style="{ animationDelay: `${index * 0.1}s` }"
+                        class="project-card-premium interactive-card hover-lift"
                     >
-                        <div class="grid lg:grid-cols-12 gap-6 items-center relative">
-                            <!-- Numéro -->
-                            <div class="lg:col-span-1">
-                                <p class="expert-number absolute left-0 top-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-light-text-soft z-10 tm-serial">
-                                    {{ String(index + 1).padStart(2, '0') }}
-                                </p>
-                            </div>
-
-                            <!-- Nom -->
-                            <div class="lg:col-span-6">
-                                <h3 class="expert-name text-2xl md:text-3xl font-medium capitalize relative z-10 transition-all duration-500 group-hover:transform group-hover:translate-x-12 light-text tm-name">
-                                    {{ expert.name }}
-                                </h3>
-                            </div>
-
-                            <!-- Rôle -->
-                            <div class="lg:col-span-4">
-                                <h4 class="expert-role text-xs uppercase tracking-wider light-text-soft relative z-10 tm-role">
-                                    <span>{{ expert.role }}</span>
-                                    <br>
-                                    <span class="text-orange-ci">{{ expert.specialty }}</span>
-                                </h4>
-                            </div>
-
-                            <!-- Flèche -->
-                            <div class="lg:col-span-1">
-                                <div class="expert-arrow flex items-center justify-end text-lg light-text-soft tm-link">
-                                    <svg class="w-5 h-5 transform rotate-45 transition-transform duration-300 group-hover:rotate-0" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                                    </svg>
+                        <div class="project-image-frame">
+                            <img 
+                                :src="expert.imageUrl" 
+                                :alt="expert.name"
+                                class="w-full h-full object-cover"
+                            />
+                            <div class="absolute top-4 right-4">
+                                <div class="glass-card p-2">
+                                    <i class="bi bi-person-badge text-white text-xl"></i>
                                 </div>
                             </div>
-
-                            <!-- Image hover background -->
-                            <div 
-                                class="expert-image-hover team-hover-7 absolute top-0 left-[60%] w-[300px] h-[400px] -ml-[150px] -mt-[200px] pointer-events-none opacity-0 overflow-hidden z-10 transition-all duration-700 group-hover:opacity-100 rounded-lg"
-                            >
-                              <PlaceholderImage :text="expert.name" width="300px" height="400px" icon="bi bi-person-circle"/>
+                            <div class="project-image-overlay">
+                                <h3 class="text-xl font-bold mb-2">{{ expert.name }}</h3>
+                                <p class="text-sm opacity-90">{{ expert.role }}</p>
                             </div>
+                        </div>
+                        
+                        <div class="project-card-content">
+                            <p class="project-card-description-premium mb-4">{{ expert.specialty }}</p>
+                            
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="avatar-frame" style="width: 50px; height: 50px;">
+                                    <div class="avatar-content">
+                                        <img :src="expert.imageUrl" :alt="expert.name" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium">{{ expert.name }}</div>
+                                    <div class="text-xs text-orange-ci">{{ expert.title }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-card-footer-premium">
+                            <button class="btn-magnetic text-orange-ci hover:text-orange-ci-dark">
+                                <i class="bi bi-linkedin"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Partners Section -->
-        <section class="brand-area py-20 px-4">
-            <div class="max-w-7xl mx-auto">
-                <h2 class="text-4xl md:text-6xl font-bold mb-12 light-text text-center title-anim">
-                    Partenaires institutionnels
-                </h2>
-                <div class="brand-grid grid md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-orange-ci to-vert-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-building text-white fs-4"></i>
+        <!-- Partners Section avec design moderne -->
+        <section class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="heading-section mb-6">Partenaires Institutionnels</h2>
+                    <p class="text-lead max-w-3xl mx-auto">
+                        Nos partenaires institutionnels qui soutiennent la démocratie participative à Abidjan
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 lg:grid-cols-6 gap-8">
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-building text-orange-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">Mairie d'Abidjan</p>
+                        <h3 class="heading-widget mb-2">Mairie d'Abidjan</h3>
                     </div>
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-vert-ci to-orange-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-people text-white fs-4"></i>
+                    
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-people text-vert-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">Communes</p>
+                        <h3 class="heading-widget mb-2">Communes</h3>
                     </div>
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-orange-ci to-vert-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-file-text text-white fs-4"></i>
+                    
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-file-text text-orange-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">Services Publics</p>
+                        <h3 class="heading-widget mb-2">Services Publics</h3>
                     </div>
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-vert-ci to-orange-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-bar-chart text-white fs-4"></i>
+                    
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-bar-chart text-vert-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">Associations</p>
+                        <h3 class="heading-widget mb-2">Associations</h3>
                     </div>
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-orange-ci to-vert-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-shield-check text-white fs-4"></i>
+                    
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-shield-check text-orange-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">ONG</p>
+                        <h3 class="heading-widget mb-2">ONG</h3>
                     </div>
-                    <div class="brand-item text-center fade_bottom">
-                        <div class="w-16 h-16 bg-gradient-to-r from-vert-ci to-orange-ci rounded-lg flex items-center justify-center mx-auto">
-                            <i class="bi bi-gear text-white fs-4"></i>
+                    
+                    <div class="neuro-card p-6 text-center hover-lift">
+                        <div class="w-16 h-16 mx-auto mb-4 neuro-button rounded-full flex items-center justify-center">
+                            <i class="bi bi-gear text-vert-ci text-2xl"></i>
                         </div>
-                        <p class="text-sm light-text-soft mt-2">Organisations</p>
+                        <h3 class="heading-widget mb-2">Organisations</h3>
                     </div>
                 </div>
             </div>
@@ -415,27 +558,35 @@ const stats = ref({
 const services = [
     {
         title: "Soumission de Projets",
-        description: "Proposez vos idées d'amélioration pour votre quartier et votre commune.",
+        subtitle: "Proposez vos idées",
+        description: "Proposez vos idées d'amélioration pour votre quartier et votre commune avec notre interface moderne et intuitive.",
         icon: "bi bi-lightbulb-fill",
-        features: ["Formulaire simplifié", "Validation automatique", "Suivi en temps réel"]
+        features: ["Formulaire simplifié", "Validation automatique", "Suivi en temps réel"],
+        imageUrl: "https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=400&h=250&fit=crop&crop=center"
     },
     {
         title: "Vote Démocratique", 
-        description: "Participez au choix des projets prioritaires par un vote transparent.",
+        subtitle: "Participez aux décisions",
+        description: "Participez au choix des projets prioritaires par un vote transparent et démocratique.",
         icon: "bi bi-hand-thumbs-up-fill",
-        features: ["Interface intuitive", "Contraintes budgétaires", "Résultats transparents"]
+        features: ["Interface intuitive", "Contraintes budgétaires", "Résultats transparents"],
+        imageUrl: "https://images.unsplash.com/photo-1494790108755-2616c9c6b8b7?w=400&h=250&fit=crop&crop=face"
     },
     {
         title: "Suivi en Temps Réel",
-        description: "Suivez l'avancement des projets sélectionnés jusqu'à leur réalisation.",
+        subtitle: "Suivez les réalisations",
+        description: "Suivez l'avancement des projets sélectionnés jusqu'à leur réalisation complète.",
         icon: "bi bi-list-check",
-        features: ["Notifications automatiques", "Étapes détaillées", "Photos de progression"]
+        features: ["Notifications automatiques", "Étapes détaillées", "Photos de progression"],
+        imageUrl: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop&crop=center"
     },
     {
         title: "Transparence Budgétaire",
-        description: "Consultez l'utilisation détaillée du budget participatif municipal.",
+        subtitle: "Consultez les finances",
+        description: "Consultez l'utilisation détaillée du budget participatif municipal en toute transparence.",
         icon: "bi bi-pie-chart-fill",
-        features: ["Graphiques interactifs", "Données en temps réel", "Rapports détaillés"]
+        features: ["Graphiques interactifs", "Données en temps réel", "Rapports détaillés"],
+        imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=250&fit=crop&crop=center"
     }
 ]
 
@@ -443,17 +594,23 @@ const experts = [
     {
         name: "Kouadio Samuel Ange",
         role: "Chef de Projet & Développeur Principal",
-        specialty: "Architecture Technique | Solutions Municipales"
+        specialty: "Architecture Technique | Solutions Municipales",
+        title: "Lead Developer",
+        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop&crop=face"
     },
     {
         name: "Koffi Emi Ange Marshall",
         role: "Développeur Frontend & UX Designer",
-        specialty: "Interface Utilisateur | Expérience Citoyenne"
+        specialty: "Interface Utilisateur | Expérience Citoyenne",
+        title: "Frontend Developer",
+        imageUrl: "https://images.unsplash.com/photo-1494790108755-2616c9c6b8b7?w=400&h=250&fit=crop&crop=face"
     },
     {
         name: "Adouko Ange Sylva",
         role: "Développeur Backend & Analyste",
-        specialty: "Systèmes Distribués | Gouvernance Numérique"
+        specialty: "Systèmes Distribués | Gouvernance Numérique",
+        title: "Backend Developer",
+        imageUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=250&fit=crop&crop=face"
     }
 ]
 
@@ -472,15 +629,14 @@ const formatBudget = (montant) => {
 // Charger les statistiques au montage du composant
 onMounted(async () => {
     try {
-        // Charger les statistiques générales
-        const statsResponse = await statistiquesAPI.obtenir()
-        if (statsResponse.success) {
-            stats.value = {
-                projets: statsResponse.data.nombre_projets || 0,
-                citoyens: statsResponse.data.nombre_utilisateurs || 0,
-                budget: statsResponse.data.budget_total || 0,
-                quartiers: statsResponse.data.nombre_quartiers || 10
-            }
+        // TODO: Implémenter l'API des statistiques
+        // const statsResponse = await statistiquesAPI.obtenir()
+        // Utilisation des données par défaut pour l'instant
+        stats.value = {
+            projets: 125,
+            citoyens: 2800,
+            budget: 50000000, // 50M FCFA
+            quartiers: 10
         }
     } catch (error) {
         console.warn('Erreur lors du chargement des statistiques, utilisation des données par défaut:', error)

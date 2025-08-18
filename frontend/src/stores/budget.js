@@ -215,6 +215,7 @@ export const useBudgetStore = defineStore('budget', () => {
     // Actions
     formatMontantFCFA,
     chargerEtatBudget,
+    chargerBudget: chargerEtatBudget, // Alias pour compatibilité
     ajouterProjetSelection,
     retirerProjetSelection,
     viderSelection,

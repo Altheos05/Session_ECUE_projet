@@ -1,0 +1,25 @@
+# Configuration à ajouter dans httpd-vhosts.conf de WAMP
+# Chemin habituel : C:\wamp64\bin\apache\apache2.4.X\conf\extra\httpd-vhosts.conf
+
+<VirtualHost *:80>
+    ServerName ecue-api.local
+    DocumentRoot "C:/wamp64/www/ecue-backend"
+    
+    <Directory "C:/wamp64/www/ecue-backend">
+        Options +Indexes +FollowSymLinks +MultiViews
+        AllowOverride All
+        Require all granted
+    </Directory>
+    
+    # Logs spécifiques pour ce projet
+    ErrorLog "logs/ecue-api-error.log"
+    CustomLog "logs/ecue-api-access.log" common
+</VirtualHost>
+
+# Alternative : accès direct via localhost/ecue-backend
+Alias /ecue-backend "C:/wamp64/www/ecue-backend"
+<Directory "C:/wamp64/www/ecue-backend">
+    Options +Indexes +FollowSymLinks +MultiViews
+    AllowOverride All
+    Require all granted
+</Directory>

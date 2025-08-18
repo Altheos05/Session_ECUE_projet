@@ -1,129 +1,75 @@
 <template>
-  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
-    <div class="container">
-      <!-- Logo/Brand -->
-      <router-link to="/" class="navbar-brand d-flex align-items-center">
-        <i class="bi bi-building text-orange-ci me-2 fs-3"></i>
-        <span class="fw-bold text-light-text">Budget Participatif</span>
-      </router-link>
-
-      <!-- Mobile toggle button -->
-      <button 
-        class="navbar-toggler border-0" 
-        type="button" 
-        data-bs-toggle="collapse" 
-        data-bs-target="#navbarNav"
-        aria-controls="navbarNav" 
-        aria-expanded="false" 
-        aria-label="Toggle navigation"
-      >
-        <i class="bi bi-list fs-4 text-orange-ci"></i>
-      </button>
-
-      <!-- Navigation items -->
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link text-light-text fw-medium" href="#hero">Accueil</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-light-text fw-medium" href="#process">Processus</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-light-text fw-medium" href="#services">Services</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-light-text fw-medium" href="#stats">Statistiques</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-light-text fw-medium" href="#team">Équipe</a>
-          </li>
-          <li class="nav-item ms-3">
-            <router-link 
-              to="/auth" 
-              class="btn btn-primary-orange px-4 py-2 rounded-pill fw-semibold"
-            >
-              Se connecter
+  <nav class="bg-white/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+             <router-link to="/" class="flex items-center space-x-2">
+              <img class="h-8 w-auto" src="https://www.gouv.ci/logo-gouv-ci.png" alt="Logo">
+              <span class="font-bold text-gray-800 text-lg">Budget Participatif</span>
             </router-link>
-          </li>
-        </ul>
+          </div>
+          <div class="hidden md:block">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <router-link to="/" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" active-class="bg-gray-200 text-gray-900">Accueil</router-link>
+              <router-link to="/projets" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" active-class="bg-gray-200 text-gray-900">Voir les Projets</router-link>
+              <router-link to="/proposer" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" active-class="bg-gray-200 text-gray-900">Proposer un Projet</router-link>
+              <router-link to="/contact" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" active-class="bg-gray-200 text-gray-900">Contact</router-link>
+            </div>
+          </div>
+        </div>
+        <div class="hidden md:block">
+          <div class="ml-4 flex items-center md:ml-6">
+            <router-link to="/auth" class="bg-orange-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-orange-600">
+              Connexion / Inscription
+            </router-link>
+          </div>
+        </div>
+        <div class="-mr-2 flex md:hidden">
+          <button @click="toggleMenu" type="button" class="bg-gray-200 inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200 focus:ring-white" aria-controls="mobile-menu" aria-expanded="false">
+            <span class="sr-only">Ouvrir le menu principal</span>
+            <svg v-if="!isMenuOpen" class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg v-else class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="isMenuOpen" class="md:hidden" id="mobile-menu">
+      <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <router-link to="/" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 block px-3 py-2 rounded-md text-base font-medium" active-class="bg-gray-200 text-gray-900">Accueil</router-link>
+        <router-link to="/projets" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 block px-3 py-2 rounded-md text-base font-medium" active-class="bg-gray-200 text-gray-900">Voir les Projets</router-link>
+        <router-link to="/proposer" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 block px-3 py-2 rounded-md text-base font-medium" active-class="bg-gray-200 text-gray-900">Proposer un Projet</router-link>
+        <router-link to="/contact" class="text-gray-600 hover:bg-gray-200 hover:text-gray-900 block px-3 py-2 rounded-md text-base font-medium" active-class="bg-gray-200 text-gray-900">Contact</router-link>
+      </div>
+      <div class="pt-4 pb-3 border-t border-gray-200">
+        <div class="flex items-center px-5">
+          <router-link to="/auth" class="w-full text-center bg-orange-500 text-white px-4 py-2 rounded-md text-base font-medium hover:bg-orange-600">
+            Connexion / Inscription
+          </router-link>
+        </div>
       </div>
     </div>
   </nav>
 </template>
 
 <script setup>
-// Navigation component for municipal landing page
+import { ref } from 'vue'
+
+const isMenuOpen = ref(false)
+
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value
+}
 </script>
 
 <style scoped>
-.navbar {
-  backdrop-filter: blur(10px);
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  transition: all 0.3s ease;
-}
-
-.navbar-brand {
-  font-size: 1.25rem;
-  text-decoration: none;
-}
-
-.navbar-brand:hover {
-  text-decoration: none;
-}
-
-.nav-link {
-  position: relative;
-  transition: color 0.3s ease;
-  padding: 0.5rem 1rem !important;
-}
-
-.nav-link:hover {
-  color: var(--orange-ci) !important;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--orange-ci), var(--vert-ci));
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-}
-
-.nav-link:hover::after {
-  width: 80%;
-}
-
-.btn-primary-orange {
-  background: linear-gradient(135deg, var(--orange-ci), #ff8c42);
-  border: none;
-  color: white;
-  transition: all 0.3s ease;
-}
-
-.btn-primary-orange:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 140, 66, 0.3);
-  background: linear-gradient(135deg, #ff8c42, var(--orange-ci));
-}
-
-@media (max-width: 991.98px) {
-  .navbar-nav {
-    text-align: center;
-    padding-top: 1rem;
-  }
-  
-  .nav-item {
-    margin: 0.25rem 0;
-  }
-  
-  .btn-primary-orange {
-    margin-top: 1rem;
-    display: inline-block;
-  }
+/* Les classes Tailwind CSS s'occupent du style. Pas de CSS supplémentaire nécessaire ici. */
+.router-link-exact-active {
+  @apply bg-gray-200 text-gray-900;
 }
 </style>

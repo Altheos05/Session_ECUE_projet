@@ -195,6 +195,13 @@ export const projetsAPI = {
   },
 
   /**
+   * Créer un nouveau projet (alias pour soumettre)
+   */
+  async creer(projetData) {
+    return this.soumettre(projetData)
+  },
+
+  /**
    * Obtenir les projets récents pour la landing page (accès public)
    */
   async obtenirRecentsPublique(limite = 5) {
@@ -326,20 +333,14 @@ export const utilisateursAPI = {
    * Connexion utilisateur
    */
   async connexion(credentials) {
-    return apiService.post('utilisateurs.php', {
-      action: 'connexion',
-      ...credentials
-    })
+    return apiService.post('login.php', credentials)
   },
 
   /**
    * Inscription utilisateur
    */
   async inscription(userData) {
-    return apiService.post('utilisateurs.php', {
-      action: 'inscription',
-      ...userData
-    })
+    return apiService.post('register.php', userData)
   },
 
   /**
@@ -401,6 +402,16 @@ export const notificationsAPI = {
    */
   async creer(notification) {
     return apiService.post('notifications.php', notification)
+  },
+
+  /**
+   * Marquer toutes les notifications comme lues pour un utilisateur
+   */
+  async marquerToutesLues(utilisateurId) {
+    return apiService.put('notifications.php', {
+      action: 'marquer_toutes_lues',
+      utilisateur_id: utilisateurId
+    })
   }
 }
 

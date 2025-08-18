@@ -3,15 +3,17 @@ import { createPinia } from 'pinia'
 import router from './router'
 import App from './App.vue'
 
-// Styles - Thème Sobre ECUE Style
-import './assets/css/sober-theme.css'
-import './assets/styles/main.css'
-// Import des styles CSS
+// E-justice Design System
+import './assets/css/e-justice-theme.css'
+
+// Bootstrap and Icons
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import '@fortawesome/fontawesome-free/css/all.css'
 
-// Import du système de design avancé
+// Legacy styles (for compatibility)
+import './assets/css/sober-theme.css'
+import './assets/styles/main.css'
 import '@/assets/css/design-system.css'
 import '@/assets/css/components.css'
 import '@/assets/css/responsive.css'

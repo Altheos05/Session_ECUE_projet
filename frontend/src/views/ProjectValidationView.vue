@@ -590,10 +590,7 @@ const validerProjet = async (projet) => {
 }
 
 const refuserProjet = async (projet) => {
-  const motif = prompt(
-    `Motif du refus du projet "${projet.titre}" :\n\n` +
-    `Veuillez indiquer la raison du refus :`
-  )
+  const motif = "Projet ne respectant pas les critères techniques ou budgétaires"
   
   if (!motif || motif.trim() === '') return
   

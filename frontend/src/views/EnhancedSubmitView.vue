@@ -452,7 +452,7 @@ const reinitialiserFormulaire = () => {
 // Charger les données au montage
 onMounted(async () => {
   try {
-    const statsResponse = await statistiquesAPI.obtenir()
+    const statsResponse = await statistiquesAPI.obtenirGenerales()
     if (statsResponse.success && statsResponse.data.budget_disponible) {
       budgetDisponible.value = statsResponse.data.budget_disponible
     }

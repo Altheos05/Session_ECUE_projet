@@ -72,13 +72,7 @@ define('TYPES_NOTIFICATION', [
     'NOUVEAU_COMMENTAIRE' => 'nouveau_commentaire'
 ]);
 
-// Configuration CORS
-define('ORIGINES_AUTORISEES', [
-    'http://localhost:3000',
-    'http://localhost:5173',
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:5173'
-]);
+
 
 // Configuration de développement
 define('MODE_DEBUG', true);

@@ -1,3 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Import des polices avec optimisation de performance */
+
 /* ============================================================================
    TYPOGRAPHIE AMÉLIORÉE - BUDGET PARTICIPATIF MUNICIPAL
    Hiérarchie visuelle optimisée, lisibilité améliorée, styles contextuels
@@ -6,9 +10,6 @@
 /* ============================================================================
    POLICES OPTIMISÉES POUR L'INTERFACE
    ============================================================================ */
-
-/* Import des polices avec optimisation de performance */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 /* Variables typographiques étendues */
 :root {

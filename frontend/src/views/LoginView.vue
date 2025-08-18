@@ -197,6 +197,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
+import { useRegistrationStore } from '@/stores/registration'
 
 const router = useRouter()
 const route = useRoute()
@@ -286,36 +287,58 @@ const handleLogin = async () => {
       throw new Error('Veuillez remplir tous les champs')
     }
 
-    // Vérification des comptes de démonstration
-    const compteDemo = comptesDemo[loginForm.value.email]
+    // Vérifier d'abord dans les utilisateurs inscrits
+    const registrationStore = useRegistrationStore()
+    const registeredUser = registrationStore.findUserByEmail(loginForm.value.email)
     
-    if (!compteDemo) {
-      throw new Error('Adresse email non trouvée')
+    if (registeredUser) {
+      // Utilisateur inscrit trouvé - vérifier le mot de passe (pour MVP, on accepte n'importe quel mot de passe)
+      if (registeredUser.role !== loginForm.value.role) {
+        throw new Error('Le rôle sélectionné ne correspond pas à ce compte')
+      }
+      
+      // Simulation d'un délai réseau
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      // Connexion avec les vraies données d'inscription
+      await authStore.loginWithUser(registeredUser)
+    } else {
+      // Fallback vers les comptes de démonstration
+      const compteDemo = comptesDemo[loginForm.value.email]
+      
+      if (!compteDemo) {
+        throw new Error('Adresse email non trouvée')
+      }
+
+      if (compteDemo.password !== loginForm.value.password) {
+        throw new Error('Mot de passe incorrect')
+      }
+
+      if (compteDemo.role !== loginForm.value.role) {
+        throw new Error('Le rôle sélectionné ne correspond pas à ce compte')
+      }
+
+      // Simulation d'un délai réseau
+      await new Promise(resolve => setTimeout(resolve, 1500))
+
+      // Connexion réussie
+      await authStore.loginWithUser(compteDemo.user)
     }
-
-    if (compteDemo.password !== loginForm.value.password) {
-      throw new Error('Mot de passe incorrect')
-    }
-
-    if (compteDemo.role !== loginForm.value.role) {
-      throw new Error('Le rôle sélectionné ne correspond pas à ce compte')
-    }
-
-    // Simulation d'un délai réseau
-    await new Promise(resolve => setTimeout(resolve, 1500))
-
-    // Connexion réussie
-    await authStore.loginWithUser(compteDemo.user)
 
     // Notification de succès
+    const currentUser = registeredUser || compteDemo.user
     notificationStore.ajouterNotification({
       type: 'success',
-      message: `Connexion réussie ! Bienvenue ${compteDemo.user.prenom}`
+      message: `Connexion réussie ! Bienvenue ${currentUser.prenom}`
     })
 
-    // Redirection vers le dashboard approprié
-    const redirectPath = getRedirectPath(compteDemo.role)
-    router.push(redirectPath)
+    // Redirection selon le statut du compte
+    if (currentUser.statut === 'en_attente') {
+      router.push('/restricted')
+    } else {
+      const redirectPath = getRedirectPath(currentUser.role)
+      router.push(redirectPath)
+    }
 
   } catch (error) {
     console.error('Erreur de connexion:', error)
@@ -333,13 +356,13 @@ const handleLogin = async () => {
 const getRedirectPath = (role) => {
   switch (role) {
     case 'citoyen':
-      return '/dashboard/citoyen'
+      return '/citizen'
     case 'municipalite':
-      return '/dashboard/municipality-dashboard'
+      return '/municipality'
     case 'administrateur':
-      return '/dashboard/administrateur'
+      return '/admin'
     default:
-      return '/dashboard'
+      return '/citizen'
   }
 }
 

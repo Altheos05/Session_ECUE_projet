@@ -382,15 +382,15 @@ async function chargerSimulation() {
   error.value = ''
   
   try {
-    const response = await axios.get('/api/simulation.php')
-    if (response.data.success) {
-      simulation.value = response.data.data
+    const response = await simulationAPI.obtenirResultats()
+    if (response.success) {
+      simulation.value = response.data
     } else {
-      error.value = response.data.message || 'Erreur lors du chargement de la simulation'
+      error.value = response.message || 'Erreur lors du chargement de la simulation'
     }
   } catch (err) {
     console.error('Erreur lors du chargement de la simulation:', err)
-    error.value = 'Impossible de charger la simulation. Vérifiez votre connexion.'
+    error.value = handleApiError(err, 'Impossible de charger la simulation')
   } finally {
     loading.value = false
   }

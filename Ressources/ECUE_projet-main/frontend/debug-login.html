@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Login API</title>
+</head>
+<body>
+    <h1>Test de l'API de connexion</h1>
+    <button onclick="testLogin()">Tester la connexion</button>
+    <div id="result"></div>
+
+    <script>
+        async function testLogin() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Test en cours...';
+
+            try {
+                const response = await fetch('http://localhost:8000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'http://localhost:3003'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'admin@ecue.ci',
+                        mot_de_passe: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h2>Réponse:</h2>
+                    <p>Status: ${response.status}</p>
+                    <p>Headers:</p>
+                    <pre>${JSON.stringify([...response.headers.entries()], null, 2)}</pre>
+                    <p>Body:</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h2>Erreur:</h2>
+                    <pre>${error.toString()}</pre>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
