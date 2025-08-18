@@ -109,3 +109,6 @@ storage/
 cache/
 temp/
 tmp/
+
+# Executable files
+/Ressources/Projet_html_cc_php_bootstrap/assets/img/*.exe
