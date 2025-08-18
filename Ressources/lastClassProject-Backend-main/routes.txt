@@ -1,0 +1,42 @@
+# API Routes Documentation
+
+## Authentication
+- POST /api/login -> AuthController::login
+- POST /api/logout -> AuthController::logout
+- GET /api/me -> AuthController::me
+- POST /api/register -> AuthController::register
+
+## Users
+- GET /api/users -> UserController::index
+- GET /api/users/{id} -> UserController::show
+- POST /api/users -> UserController::store [AuthMiddleware, AdminMiddleware]
+- PUT /api/users/{id} -> UserController::update [AuthMiddleware]
+- DELETE /api/users/{id} -> UserController::destroy [AuthMiddleware, AdminMiddleware]
+- PUT /api/users/{id}/role -> UserController::updateRole [AuthMiddleware, AdminMiddleware]
+- PUT /api/users/{id}/password -> UserController::changePassword [AuthMiddleware]
+
+## Articles
+- GET /api/articles -> ArticleController::index
+- GET /api/articles/{id} -> ArticleController::show
+- POST /api/articles -> ArticleController::store [AuthMiddleware]
+- PUT /api/articles/{id} -> ArticleController::update [AuthMiddleware]
+- DELETE /api/articles/{id} -> ArticleController::destroy [AuthMiddleware]
+- PUT /api/articles/{id}/status -> ArticleController::updateStatus [AuthMiddleware]
+
+## Annotations
+- GET /api/annotations -> AnnotationController::index
+- GET /api/annotations/{id} -> AnnotationController::show
+- POST /api/annotations -> AnnotationController::store [AuthMiddleware]
+- PUT /api/annotations/{id} -> AnnotationController::update [AuthMiddleware]
+- DELETE /api/annotations/{id} -> AnnotationController::destroy [AuthMiddleware]
+
+## Validations
+- GET /api/validations -> ValidationController::index
+- GET /api/validations/{id} -> ValidationController::show
+- POST /api/validations -> ValidationController::store [AuthMiddleware]
+- PUT /api/validations/{id} -> ValidationController::update [AuthMiddleware]
+- DELETE /api/validations/{id} -> ValidationController::destroy [AuthMiddleware]
+
+## Logs (Admin Only)
+- GET /api/logs -> LogController::index [AuthMiddleware, AdminMiddleware]
+- GET /api/logs/{id} -> LogController::show [AuthMiddleware, AdminMiddleware]

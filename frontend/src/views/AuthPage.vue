@@ -35,9 +35,9 @@
       <!-- Formulaire d'Inscription -->
       <form v-else class="mt-8 space-y-6" @submit.prevent="handleRegister">
          <div class="rounded-md shadow-sm space-y-2">
-            <input name="nom" type="text" required placeholder="Nom complet" class="input-field">
-            <input name="email" type="email" required placeholder="Adresse email" class="input-field">
-            <input name="password" type="password" required placeholder="Mot de passe" class="input-field">
+            <input name="nom" type="text" autocomplete="name" required placeholder="Nom complet" class="input-field">
+            <input name="email" type="email" autocomplete="username" required placeholder="Adresse email" class="input-field">
+            <input name="password" type="password" autocomplete="new-password" required placeholder="Mot de passe" class="input-field">
             <input name="telephone" type="tel" required placeholder="Numéro de téléphone" class="input-field">
             <input name="quartier" type="text" required placeholder="Quartier de résidence" class="input-field">
             <div class="pt-2">
@@ -86,10 +86,20 @@ const handleLogin = async (event) => {
 
 const handleRegister = async (event) => {
   const formData = new FormData(event.target)
+  
+  // Debug: Afficher les données envoyées
   const userData = Object.fromEntries(formData.entries())
-  const success = await authStore.register(userData)
+  console.log('Données d\'inscription envoyées:', userData)
+  
+  // S'assurer que les champs requis sont présents
+  if (!userData.nom || !userData.email || !userData.password || !userData.telephone) {
+    console.error('Champs manquants:', { nom: userData.nom, email: userData.email, password: !!userData.password, telephone: userData.telephone })
+    return
+  }
+  
+  // Passer directement FormData pour gérer les fichiers
+  const success = await authStore.register(formData)
   if (success) {
-    // Redirection gérée par le routeur
     router.push('/')
   }
 }

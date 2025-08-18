@@ -23,8 +23,14 @@ class ApiService {
     const defaultOptions = {
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Accept': 'application/vnd.api.v2+json'
       }
+    }
+
+    // Ajouter le token d'authentification si disponible
+    const token = localStorage.getItem('auth_token')
+    if (token) {
+      defaultOptions.headers.Authorization = `Bearer ${token}`
     }
 
     const config = { ...defaultOptions, ...options }
@@ -76,6 +82,51 @@ class ApiService {
       method: 'POST',
       body: JSON.stringify(data)
     })
+  }
+
+  /**
+   * Requête POST avec FormData (pour les uploads de fichiers)
+   */
+  async postFormData(endpoint, formData) {
+    const url = `${this.baseURL}/${endpoint}`
+    
+    const options = {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/vnd.api.v2+json'
+      },
+      body: formData
+    }
+
+    // Ajouter le token d'authentification si disponible
+    const token = localStorage.getItem('auth_token')
+    if (token) {
+      options.headers.Authorization = `Bearer ${token}`
+    }
+
+    try {
+      console.log(`API Request: POST ${url} (FormData)`)
+      
+      const response = await fetch(url, options)
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.message || `Erreur HTTP: ${response.status}`)
+      }
+
+      const data = await response.json()
+      
+      if (data.success === false) {
+        throw new Error(data.message || 'Erreur API')
+      }
+
+      console.log(`API Response: ${endpoint}`, data)
+      return data
+
+    } catch (error) {
+      console.error(`Erreur API ${endpoint}:`, error)
+      throw error
+    }
   }
 
   /**
@@ -159,14 +210,14 @@ export const projetsAPI = {
    * Obtenir tous les projets avec filtres
    */
   async obtenirTous(filtres = {}) {
-    return apiService.get('projets.php', filtres)
+    return apiService.get('v2/projects', filtres)
   },
 
   /**
    * Obtenir un projet spécifique
    */
   async obtenirParId(id) {
-    return apiService.get('projets.php', { id })
+    return apiService.get(`v2/projects/${id}`)
   },
 
   /**
@@ -174,9 +225,7 @@ export const projetsAPI = {
    */
   async obtenirRecents(limite = 6) {
     try {
-      const response = await fetch(`${API_BASE_URL}/projets.php?action=recents&limite=${limite}`)
-      const data = await response.json()
-      return data
+      return await apiService.get('v2/projects', { limit: limite, status: 'valide' })
     } catch (error) {
       console.warn('Erreur API projets récents, utilisation des données de fallback:', error)
       // Retourner les 6 premiers projets des données de fallback
@@ -191,7 +240,7 @@ export const projetsAPI = {
    * Soumettre un nouveau projet
    */
   async soumettre(projetData) {
-    return apiService.post('projets.php', projetData)
+    return apiService.post('v2/projects', projetData)
   },
 
   /**
@@ -304,24 +353,21 @@ export const votesAPI = {
    * Voter pour un projet
    */
   async voter(projetId, utilisateurId) {
-    return apiService.post('votes.php', {
-      projet_id: projetId,
-      utilisateur_id: utilisateurId
-    })
+    return apiService.post(`v2/projects/${projetId}/vote`, {})
   },
 
   /**
    * Annuler un vote
    */
   async annuler(projetId, utilisateurId) {
-    return apiService.delete(`votes.php?projet_id=${projetId}&utilisateur_id=${utilisateurId}`)
+    return apiService.delete(`v2/projects/${projetId}/vote`)
   },
 
   /**
    * Obtenir les votes d'un utilisateur
    */
   async obtenirParUtilisateur(utilisateurId) {
-    return apiService.get('votes.php', { utilisateur_id: utilisateurId })
+    return apiService.get('v2/votes', { user_id: utilisateurId })
   }
 }
 
@@ -333,14 +379,49 @@ export const utilisateursAPI = {
    * Connexion utilisateur
    */
   async connexion(credentials) {
-    return apiService.post('login.php', credentials)
+    return apiService.post('v2/auth/token', {
+      grant_type: 'password',
+      username: credentials.email,
+      password: credentials.mot_de_passe || credentials.password,
+      scope: 'projects:read projects:write votes:write comments:write'
+    })
   },
 
   /**
    * Inscription utilisateur
    */
   async inscription(userData) {
-    return apiService.post('register.php', userData)
+    // Si userData contient des fichiers, utiliser FormData
+    const hasFiles = userData instanceof FormData || 
+                     (userData.cni && userData.cni instanceof File) || 
+                     (userData.facture && userData.facture instanceof File)
+    
+    if (hasFiles) {
+      // Convertir en FormData si ce n'est pas déjà fait
+      let formData = userData instanceof FormData ? userData : new FormData()
+      
+      if (!(userData instanceof FormData)) {
+        // Ajouter les données utilisateur
+        Object.keys(userData).forEach(key => {
+          if (userData[key] instanceof File || userData[key] instanceof FileList) {
+            if (userData[key] instanceof FileList) {
+              // Gérer les fichiers multiples (CNI recto/verso)
+              Array.from(userData[key]).forEach((file, index) => {
+                formData.append(`${key}[${index}]`, file)
+              })
+            } else {
+              formData.append(key, userData[key])
+            }
+          } else {
+            formData.append(key, userData[key])
+          }
+        })
+      }
+      
+      return apiService.postFormData('v2/auth/register', formData)
+    } else {
+      return apiService.post('v2/auth/register', userData)
+    }
   },
 
   /**
@@ -423,21 +504,30 @@ export const commentairesAPI = {
    * Obtenir les commentaires d'un projet
    */
   async obtenirParProjet(projetId) {
-    return apiService.get('commentaires.php', { projet_id: projetId })
+    return apiService.get(`v2/projects/${projetId}/comments`)
   },
 
   /**
    * Ajouter un commentaire
    */
   async ajouter(commentaire) {
-    return apiService.post('commentaires.php', commentaire)
+    return apiService.post(`v2/projects/${commentaire.projet_id}/comments`, {
+      content: commentaire.contenu
+    })
   },
 
   /**
    * Modérer un commentaire (admin)
    */
   async moderer(id, action) {
-    return apiService.put('commentaires.php', { id, action })
+    return apiService.put(`v2/comments/${id}`, { action })
+  },
+
+  /**
+   * Signaler un commentaire
+   */
+  async signaler(id, reason, description) {
+    return apiService.post(`v2/comments/${id}/flag`, { reason, description })
   }
 }
 

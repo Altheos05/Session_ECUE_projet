@@ -1,0 +1,10 @@
+services:
+  backend:
+    build: .
+    container_name: portail-backend
+    ports:
+      - "8081:80"
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env

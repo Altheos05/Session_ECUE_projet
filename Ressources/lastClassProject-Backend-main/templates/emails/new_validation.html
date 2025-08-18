@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nouvelle validation pour votre article</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <style type="text/css">
+        body { margin: 0; padding: 0; min-width: 100%; background-color: #f4f4f4; }
+        table { border-spacing: 0; font-family: sans-serif; color: #333333; }
+        td { padding: 0; }
+        img { border: 0; }
+        .wrapper { width: 100%; table-layout: fixed; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        .webkit { max-width: 600px; }
+        .outer { margin: 0 auto; width: 100%; max-width: 600px; }
+        .full-width-image img { width: 100%; height: auto; }
+        .content { padding: 20px; background-color: #ffffff; border-radius: 8px; }
+        .header { background-color: #0056b3; padding: 20px; color: #ffffff; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+        .footer { background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; margin-top: 20px; }
+        h1 { font-size: 24px; color: #0056b3; margin-top: 0; margin-bottom: 15px; }
+        p { margin-top: 0; margin-bottom: 10px; }
+        .button { display: inline-block; padding: 10px 20px; margin-top: 15px; background-color: #007bff; color: #ffffff; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; min-width: 100%; background-color: #f4f4f4;">
+    <center class="wrapper" style="width: 100%; table-layout: fixed; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100;">
+        <div class="webkit" style="max-width: 600px;">
+            <table class="outer" align="center" style="border-spacing: 0; font-family: sans-serif; color: #333333; margin: 0 auto; width: 100%; max-width: 600px;">
+                <tr>
+                    <td class="header" style="padding: 20px; background-color: #0056b3; color: #ffffff; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                        <h2>Nouvelle validation</h2>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="content" style="padding: 20px; background-color: #ffffff; border-radius: 8px;">
+                        <p style="margin-top: 0; margin-bottom: 10px;">Bonjour {{authorName}},</p>
+                        <p style="margin-top: 0; margin-bottom: 10px;">Votre article "<strong style="color: #0056b3;">{{articleTitle}}</strong>" a reçu une nouvelle validation.</p>
+                        <p style="margin-top: 0; margin-bottom: 10px;">Décision : <strong style="color: #0056b3;">{{decision}}</strong></p>
+                        <p style="margin-top: 0; margin-bottom: 10px;">Commentaire : <em>"{{comment}}"</em></p>
+                        <p style="margin-top: 0; margin-bottom: 10px;">Vous pouvez consulter la validation sur la plateforme.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="footer" style="padding: 20px; background-color: #f0f0f0; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; margin-top: 20px;">
+                        L'équipe de notre plateforme.
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </center>
+</body>
+</html>

@@ -1,0 +1,109 @@
+# API Routes Documentation (Swagger-like)
+
+## Authentication
+
+### POST /api/login
+Description: Authenticates a user and creates a session.
+Authentication: None required.
+Request Body (JSON):
+  - email (string, required): User's email address.
+  - password (string, required): User's password.
+Success Response (200 OK):
+  - status (string): "success"
+  - message (string): "Connexion réussie"
+  - data (object):
+    - user (object): Details of the authenticated user (excluding password).
+Error Response (401 Unauthorized):
+  - status (string): "error"
+  - message (string): "Identifiants invalides"
+Error Response (422 Unprocessable Entity):
+  - status (string): "error"
+  - message (string): "Email et mot de passe requis"
+
+### POST /api/logout
+Description: Logs out the current user by destroying their session.
+Authentication: Session required.
+Success Response (200 OK):
+  - status (string): "success"
+  - message (string): "Déconnexion réussie"
+
+### GET /api/me
+Description: Retrieves information about the currently authenticated user.
+Authentication: None required (as per previous modification).
+Query Parameters:
+  - with (string, optional): Comma-separated list of relations to load (e.g., "articles,annotations").
+Success Response (200 OK):
+  - status (string): "success"
+  - message (string): "Utilisateur connecté"
+  - data (object):
+    - user (object): Details of the connected user, possibly with relations.
+Error Response (401 Unauthorized):
+  - status (string): "error"
+  - message (string): "Utilisateur non connecté" (This error might still occur if the session is not properly established, even without the middleware).
+
+### POST /api/register
+Description: Registers a new user with 'auteur' role.
+Authentication: None required.
+Request Body (JSON):
+  - name (string, required): User's name (max 100 characters).
+  - email (string, required): User's email address (valid format, max 255 characters).
+  - password (string, required): User's password (8-255 characters).
+Success Response (201 Created):
+  - status (string): "success"
+  - message (string): "Inscription réussie"
+  - data (object):
+    - user (object): Details of the newly registered user (excluding password).
+Error Response (422 Unprocessable Entity):
+  - status (string): "error"
+  - message (string): "Nom, email et mot de passe requis" or "Cet email est déjà utilisé"
+Error Response (400 Bad Request):
+  - status (string): "error"
+  - message (string): Validation error messages (e.g., "Le nom est requis (max 100 caractères)").
+Error Response (500 Internal Server Error):
+  - status (string): "error"
+  - message (string): "Erreur serveur lors de l'inscription: [error message]"
+
+## Users
+
+### GET /api/users
+Description: Lists all users.
+Authentication: None required.
+Success Response (200 OK):
+  - status (string): "success"
+  - message (string): "Utilisateurs récupérés avec succès"
+  - data (array): List of user objects.
+
+### GET /api/users/{id}
+Description: Retrieves a specific user by ID.
+Authentication: None required.
+Path Parameters:
+  - id (integer, required): The ID of the user to retrieve.
+Success Response (200 OK):
+  - status (string): "success"
+  - message (string): "Utilisateur récupéré avec succès"
+  - data (object): User object.
+Error Response (404 Not Found):
+  - status (string): "error"
+  - message (string): "Utilisateur non trouvé"
+
+### POST /api/users
+Description: Creates a new user (typically by an admin).
+Authentication: Session required, Admin role required.
+Request Body (JSON):
+  - name (string, required): User's name.
+  - email (string, required): User's email address.
+  - password (string, required): User's password.
+  - role (string, optional): User's role (e.g., "auteur", "relecteur", "admin"). Defaults to "auteur".
+Success Response (201 Created):
+  - status (string): "success"
+  - message (string): "Utilisateur créé avec succès"
+  - data (object): Newly created user object.
+Error Response (401 Unauthorized):
+  - status (string): "error"
+  - message (string): "Authentification requise"
+Error Response (403 Forbidden):
+  - status (string): "error"
+  - message (string): "Accès non autorisé" (if not admin)
+Error Response (422 Unprocessable Entity):
+  - status (string): "error"
+  - message (string): Validation error messages.

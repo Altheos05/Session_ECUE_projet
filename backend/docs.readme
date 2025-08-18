@@ -1,0 +1,1037 @@
+# API Documentation for Frontend Developers
+
+This document outlines the available API routes, their expected input parameters, and their return structures.
+
+## Base URL
+`[Your API Base URL, e.g., http://localhost:8000/api]`
+
+## Authentication
+
+### `POST /api/login`
+- **Description**: Authenticates a user.
+- **Request Body**:
+    - `email` (string, required): User's email address.
+    - `password` (string, required): User's password.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Login successful",
+        "user": {
+            "id": 1,
+            "nom": "John Doe",
+            "email": "john.doe@example.com",
+            "role": "auteur",
+            // ... other user properties
+        },
+        "token": "your_jwt_token"
+    }
+    ```
+- **Error Response (400 Bad Request / 401 Unauthorized)**:
+    ```json
+    {
+        "error": "Invalid credentials"
+    }
+    ```
+
+### `POST /api/register`
+- **Description**: Registers a new user.
+- **Request Body**:
+    - `nom` (string, required): User's name.
+    - `email` (string, required): User's email address.
+    - `mot_de_passe` (string, required): User's password.
+    - `role` (string, optional, default: 'auteur'): User's role (e.g., 'auteur', 'evaluateur').
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "User registered successfully",
+        "user": {
+            "id": 2,
+            "nom": "Jane Doe",
+            "email": "jane.doe@example.com",
+            "role": "auteur"
+            // ... other user properties
+        }
+    }
+    ```
+- **Error Response (400 Bad Request)**:
+    ```json
+    {
+        "error": "Email already exists"
+    }
+    ```
+
+### `POST /api/logout`
+- **Description**: Logs out the current user. Requires authentication.
+- **Request Body**: None.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Logout successful"
+    }
+    ```
+- **Error Response (401 Unauthorized)**:
+    ```json
+    {
+        "error": "Unauthorized"
+    }
+    ```
+
+### `GET /api/me`
+- **Description**: Retrieves information about the currently authenticated user. Requires authentication.
+- **Query Parameters**: None.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "User data retrieved",
+        "user": {
+            "id": 1,
+            "nom": "John Doe",
+            "email": "john.doe@example.com",
+            "role": "auteur"
+            // ... other user properties
+        }
+    }
+    ```
+- **Error Response (401 Unauthorized)**:
+    ```json
+    {
+        "error": "Unauthorized"
+    }
+    ```
+
+## Users
+
+### `POST /api/create-admin-user`
+- **Description**: Creates a new admin user. **TEMPORARY ROUTE - REMOVE AFTER USE**.
+- **Request Body**:
+    - `nom` (string, required): Admin's name.
+    - `email` (string, required): Admin's email address.
+    - `mot_de_passe` (string, required): Admin's password.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "User created successfully",
+        "user": {
+            "id": 3,
+            "nom": "Admin User",
+            "email": "admin@example.com",
+            "role": "admin"
+            // ... other user properties
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 500 Internal Server Error)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/users`
+- **Description**: Retrieves a list of users. Requires authentication and Admin role.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load (e.g., `articles,evaluations`).
+    - `limit` (int, optional): Maximum number of users to return.
+    - `offset` (int, optional): Offset for pagination.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des utilisateurs",
+        "users": [
+            {
+                "id": 1,
+                "nom": "John Doe",
+                "email": "john.doe@example.com",
+                "role": "auteur"
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/users/{id}`
+- **Description**: Retrieves a specific user by ID. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the user.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Utilisateur trouvé",
+        "user": {
+            "id": 1,
+            "nom": "John Doe",
+            "email": "john.doe@example.com",
+            "role": "auteur"
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 404 Not Found / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/users/{id}/role`
+- **Description**: Updates the role of a specific user. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the user.
+- **Request Body**:
+    - `role` (string, required): The new role for the user (e.g., 'auteur', 'evaluateur', 'editeur', 'admin').
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Rôle mis à jour",
+        "user": {
+            "id": 1,
+            "nom": "John Doe",
+            "email": "john.doe@example.com",
+            "role": "editeur"
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Articles
+
+### `GET /api/articles`
+- **Description**: Retrieves a list of articles.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load (e.g., `auteur,domaines`).
+    - `limit` (int, optional): Maximum number of articles to return.
+    - `offset` (int, optional): Offset for pagination.
+    - `status` (string, optional): Filter by article status (e.g., 'brouillon', 'en_evaluation', 'publie').
+    - `auteur_id` (int, optional): Filter by author ID.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des articles",
+        "articles": [
+            {
+                "id": 1,
+                "titre": "Mon premier article",
+                "status": "publie",
+                // ... other article properties
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/articles/search`
+- **Description**: Searches for articles based on keywords.
+- **Query Parameters**:
+    - `q` (string, required): Search query.
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+    - `limit` (int, optional): Maximum number of articles to return.
+    - `offset` (int, optional): Offset for pagination.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Résultats de la recherche",
+        "articles": [
+            {
+                "id": 1,
+                "titre": "Article sur la recherche",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/articles/{id}`
+- **Description**: Retrieves a specific article by ID.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Article trouvé",
+        "article": {
+            "id": 1,
+            "titre": "Mon article",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/articles`
+- **Description**: Creates a new article. Requires authentication (Auteur).
+- **Request Body**:
+    - `titre` (string, required): Title of the article.
+    - `contenu` (string, required): Content of the article.
+    - `auteur_id` (int, required): ID of the author.
+    - `status` (string, optional, default: 'brouillon'): Initial status of the article.
+    - `domaine_ids` (array of int, optional): Array of domain IDs to associate with the article.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Article créé",
+        "article": {
+            "id": 1,
+            "titre": "Nouvel article",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/articles/{id}`
+- **Description**: Updates an existing article. Requires authentication (Auteur or Editeur).
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+- **Request Body**:
+    - `titre` (string, optional): New title.
+    - `contenu` (string, optional): New content.
+    - `status` (string, optional): New status.
+    - `domaine_ids` (array of int, optional): Array of domain IDs to associate with the article (replaces existing associations).
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Article mis à jour",
+        "article": {
+            "id": 1,
+            "titre": "Article mis à jour",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `DELETE /api/articles/{id}`
+- **Description**: Deletes an article. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Article supprimé"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/articles/{id}/status`
+- **Description**: Changes the status of an article. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+- **Request Body**:
+    - `status` (string, required): The new status (e.g., 'en_evaluation', 'approuve', 'rejete', 'publie').
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Statut de l'article mis à jour",
+        "article": {
+            "id": 1,
+            "status": "publie",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/articles/{id}/publish`
+- **Description**: Publishes an article. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+- **Request Body**: None.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Article publié",
+        "article": {
+            "id": 1,
+            "status": "publie",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/articles/{id}/domaines/{domaineId}`
+- **Description**: Adds a domain to an article. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+    - `domaineId` (int, required): The ID of the domain to add.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Domaine ajouté à l'article"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `DELETE /api/articles/{id}/domaines/{domaineId}`
+- **Description**: Removes a domain from an article. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the article.
+    - `domaineId` (int, required): The ID of the domain to remove.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Domaine retiré de l'article"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Evaluations
+
+### `GET /api/articles/{articleId}/evaluations`
+- **Description**: Retrieves evaluations for a specific article. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des évaluations",
+        "evaluations": [
+            {
+                "id": 1,
+                "note": 4,
+                "commentaire": "Bon article",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/articles/{articleId}/evaluations`
+- **Description**: Creates a new evaluation for an article. Requires authentication and Evaluator role.
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Request Body**:
+    - `note` (int, required): The evaluation score.
+    - `commentaire` (string, optional): Evaluation comments.
+    - `evaluateur_id` (int, required): ID of the evaluator.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Évaluation créée",
+        "evaluation": {
+            "id": 1,
+            "note": 5,
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/evaluations/{id}`
+- **Description**: Retrieves a specific evaluation by ID. Requires authentication.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the evaluation.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Évaluation trouvée",
+        "evaluation": {
+            "id": 1,
+            "note": 4,
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 404 Not Found / 401 Unauthorized)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Volumes
+
+### `GET /api/volumes`
+- **Description**: Retrieves a list of volumes.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+    - `limit` (int, optional): Maximum number of volumes to return.
+    - `offset` (int, optional): Offset for pagination.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des volumes",
+        "volumes": [
+            {
+                "id": 1,
+                "titre": "Volume 1",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/volumes/{id}`
+- **Description**: Retrieves a specific volume by ID.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the volume.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Volume trouvé",
+        "volume": {
+            "id": 1,
+            "titre": "Volume 1",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/volumes`
+- **Description**: Creates a new volume. Requires authentication and Editor role.
+- **Request Body**:
+    - `titre` (string, required): Title of the volume.
+    - `description` (string, optional): Description of the volume.
+    - `date_publication` (string, optional, YYYY-MM-DD): Publication date.
+    - `image` (file, optional): Image file for the volume.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Volume créé",
+        "volume": {
+            "id": 1,
+            "titre": "Nouveau volume",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/volumes/{id}`
+- **Description**: Updates an existing volume. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the volume.
+- **Request Body**:
+    - `titre` (string, optional): New title.
+    - `description` (string, optional): New description.
+    - `date_publication` (string, optional, YYYY-MM-DD): New publication date.
+    - `image` (file, optional): New image file for the volume.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Volume mis à jour",
+        "volume": {
+            "id": 1,
+            "titre": "Volume mis à jour",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `DELETE /api/volumes/{id}`
+- **Description**: Deletes a volume. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the volume.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Volume supprimé"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/volumes/{id}/image`
+- **Description**: Serves the image associated with a volume.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the volume.
+- **Success Response (200 OK)**: Image file.
+- **Error Response (404 Not Found)**:
+    ```json
+    {
+        "error": "Image not found"
+    }
+    ```
+
+## Domaines
+
+### `GET /api/domaines`
+- **Description**: Retrieves a list of domains.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+    - `limit` (int, optional): Maximum number of domains to return.
+    - `offset` (int, optional): Offset for pagination.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des domaines",
+        "domaines": [
+            {
+                "id": 1,
+                "nom": "Informatique",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/domaines/{id}`
+- **Description**: Retrieves a specific domain by ID.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the domain.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Domaine trouvé",
+        "domaine": {
+            "id": 1,
+            "nom": "Informatique",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/domaines`
+- **Description**: Creates a new domain. Requires authentication and Editor role.
+- **Request Body**:
+    - `nom` (string, required): Name of the domain.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Domaine créé",
+        "domaine": {
+            "id": 1,
+            "nom": "Nouveau domaine",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/domaines/{id}`
+- **Description**: Updates an existing domain. Requires authentication and Editor role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the domain.
+- **Request Body**:
+    - `nom` (string, required): New name of the domain.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Domaine mis à jour",
+        "domaine": {
+            "id": 1,
+            "nom": "Domaine mis à jour",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `DELETE /api/domaines/{id}`
+- **Description**: Deletes a domain. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `id` (int, required): The ID of the domain.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Domaine supprimé"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Logs
+
+### `GET /api/logs`
+- **Description**: Retrieves a list of logs. Requires authentication and Admin role.
+- **Query Parameters**:
+    - `with` (string, optional): Comma-separated list of relations to eager load.
+    - `limit` (int, optional): Maximum number of logs to return.
+    - `offset` (int, optional): Offset for pagination.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des logs",
+        "logs": [
+            {
+                "id": 1,
+                "action": "user_login",
+                "timestamp": "2025-07-25 10:00:00",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Annotations
+
+### `POST /api/articles/{articleId}/annotations`
+- **Description**: Creates a new annotation for an article. Requires authentication (Evaluator or Editor).
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Request Body**:
+    - `contenu` (string, required): Content of the annotation.
+    - `user_id` (int, required): ID of the user creating the annotation.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Annotation créée",
+        "annotation": {
+            "id": 1,
+            "contenu": "Ceci est une annotation.",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/articles/{articleId}/annotations`
+- **Description**: Retrieves annotations for a specific article. Requires authentication.
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste des annotations",
+        "annotations": [
+            {
+                "id": 1,
+                "contenu": "Annotation 1",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 401 Unauthorized / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/annotations/{id}`
+- **Description**: Updates an existing annotation. Requires authentication (Author of the annotation).
+- **Path Parameters**:
+    - `id` (int, required): The ID of the annotation.
+- **Request Body**:
+    - `contenu` (string, required): New content of the annotation.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Annotation mise à jour",
+        "annotation": {
+            "id": 1,
+            "contenu": "Annotation mise à jour",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `DELETE /api/annotations/{id}`
+- **Description**: Deletes an annotation. Requires authentication (Author of the annotation or Admin).
+- **Path Parameters**:
+    - `id` (int, required): The ID of the annotation.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Annotation supprimée"
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Site Content
+
+### `GET /api/site-content`
+- **Description**: Retrieves all site content entries. Requires authentication and Admin role.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Liste du contenu du site",
+        "site_content": [
+            {
+                "cle": "about_us",
+                "valeur": "Contenu de la page À propos",
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `GET /api/site-content/{cle}`
+- **Description**: Retrieves a specific site content entry by key. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `cle` (string, required): The key of the site content entry.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Contenu du site trouvé",
+        "site_content": {
+            "cle": "about_us",
+            "valeur": "Contenu de la page À propos",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/site-content/{cle}`
+- **Description**: Updates a site content entry. Requires authentication and Admin role.
+- **Path Parameters**:
+    - `cle` (string, required): The key of the site content entry.
+- **Request Body**:
+    - `valeur` (string, required): The new value for the site content.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Contenu du site mis à jour",
+        "site_content": {
+            "cle": "about_us",
+            "valeur": "Nouveau contenu de la page À propos",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 403 Forbidden / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+## Internal Messaging
+
+### `GET /api/articles/{articleId}/messages`
+- **Description**: Retrieves the conversation for a specific article. Requires authentication.
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Conversation récupérée",
+        "messages": [
+            {
+                "id": 1,
+                "contenu": "Message 1",
+                "sender_id": 1,
+                "receiver_id": 2,
+                // ...
+            },
+            // ...
+        ]
+    }
+    ```
+- **Error Response (400 Bad Request / 401 Unauthorized / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `POST /api/articles/{articleId}/messages`
+- **Description**: Sends a new message for a specific article's conversation. Requires authentication.
+- **Path Parameters**:
+    - `articleId` (int, required): The ID of the article.
+- **Request Body**:
+    - `contenu` (string, required): Content of the message.
+    - `sender_id` (int, required): ID of the sender.
+    - `receiver_id` (int, required): ID of the receiver.
+- **Success Response (201 Created)**:
+    ```json
+    {
+        "message": "Message envoyé",
+        "message": {
+            "id": 1,
+            "contenu": "Nouveau message",
+            // ...
+        }
+    }
+    ```
+- **Error Response (400 Bad Request / 401 Unauthorized / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
+
+### `PUT /api/messages/{messageId}/read`
+- **Description**: Marks a message as read. Requires authentication.
+- **Path Parameters**:
+    - `messageId` (int, required): The ID of the message.
+- **Success Response (200 OK)**:
+    ```json
+    {
+        "message": "Message marqué comme lu"
+    }
+    ```
+- **Error Response (400 Bad Request / 401 Unauthorized / 404 Not Found)**:
+    ```json
+    {
+        "error": "Error message"
+    }
+    ```
