@@ -5,32 +5,27 @@ namespace App\Services;
 
 use App\Core\BaseCrudService;
 use App\Core\CrudException;
-use App\Core\Relation;
-use App\Models\ArticleModel;
-use App\Models\AnnotationModel;
-use App\Models\EvaluationModel;
-use App\Models\LogModel;
-use App\Models\UserModel;
-use App\Models\ProjetModel;
-use App\Services\LogService;
+use App\Models\UtilisateurModel;
 use App\Services\MailService;
 use PDO;
 
 class UserService extends BaseCrudService
 {
-    private const ALLOWED_ROLES = ['citoyen', 'municipalite', 'admin'];
+    private const ALLOWED_ROLES = ['citoyen', 'municipalite', 'administrateur'];
 
     public function __construct(
         PDO $pdo,
-        private readonly LogService $logService,
         private readonly MailService $mailService
     ) {
-        parent::__construct($pdo, 'utilisateurs', UserModel::class);
+        parent::__construct($pdo, 'utilisateurs', UtilisateurModel::class);
     }
 
     protected function defineRelations(): void
     {
-        $this->addRelation('projets', new Relation(ProjetModel::class, 'utilisateur_id', Relation::HAS_MANY));
+        // Aucune relation définie pour le moment
+        // Vous pouvez ajouter des relations ici si nécessaire
+        // Par exemple:
+        // $this->addRelation('projets', new Relation(Relation::HAS_MANY, 'projets', 'utilisateur_id'));
     }
 
     protected function beforeCreate(array $data): array
@@ -51,47 +46,19 @@ class UserService extends BaseCrudService
         return $data;
     }
 
-    protected function afterCreate(int|string $id, array $data): void
-    {
-        $this->logService->record($id, 'user_created', 'user', $id, $data);
-        $createdUser = $this->read($id);
-        if ($createdUser) {
-            $this->mailService->sendEmail(
-                [$createdUser->email],
-                'Bienvenue sur notre plateforme !',
-                __DIR__ . '/../../templates/emails/welcome.html',
-                [
-                    'userName' => $createdUser->nom,
-                    'userEmail' => $createdUser->email,
-                ]
-            );
-        }
-    }
-
-    public function findByEmail(string $email): ?UserModel
+    public function findByEmail(string $email): ?UtilisateurModel
     {
         $users = $this->findBy(['email' => $email]);
         return !empty($users) ? $users[0] : null;
     }
 
-    public function verifyCredentials(string $email, string $password): ?UserModel
+    public function verifyCredentials(string $email, string $password): ?UtilisateurModel
     {
         $user = $this->findByEmail($email);
         if (!$user || !password_verify($password, $user->mot_de_passe)) {
             return null;
         }
-        $this->logService->record($user->id, 'user_login', 'user', $user->id);
         return $user;
-    }
-
-    public function getEvaluators(int $page = 1, int $perPage = 10, string $orderBy = 'nom', string $orderDirection = 'ASC'): array
-    {
-        return $this->paginate($page, $perPage, $orderBy, $orderDirection, ['role' => 'evaluateur']);
-    }
-
-    public function getEditors(int $page = 1, int $perPage = 10, string $orderBy = 'nom', string $orderDirection = 'ASC'): array
-    {
-        return $this->paginate($page, $perPage, $orderBy, $orderDirection, ['role' => 'editeur']);
     }
 
     public function updateRole(int $userId, string $role): bool
@@ -112,7 +79,6 @@ class UserService extends BaseCrudService
         $success = $stmt->execute();
 
         if ($success) {
-            $this->logService->record($userId, 'user_role_updated', 'user', $userId, ['new_role' => $role]);
             $this->mailService->sendEmail(
                 [$user->email],
                 'Mise à jour de votre rôle',
@@ -132,11 +98,10 @@ class UserService extends BaseCrudService
             throw new CrudException('Le mot de passe ne peut pas être vide.');
         }
 
-        $userModel = new UserModel();
+        $userModel = new UtilisateurModel();
         $userModel->mot_de_passe = $newPassword;
         $success = $this->update($userId, $userModel) !== null;
         if ($success) {
-            $this->logService->record($userId, 'user_password_changed', 'user', $userId);
             $user = $this->read($userId);
             if ($user) {
                 $this->mailService->sendEmail(
@@ -153,13 +118,13 @@ class UserService extends BaseCrudService
         return $success;
     }
 
-    public function createUser(string $nom, string $email, string $mot_de_passe, string $role = 'auteur'): UserModel
+    public function createUser(string $nom, string $email, string $mot_de_passe, string $role = 'citoyen'): UtilisateurModel
     {
         if (!in_array($role, self::ALLOWED_ROLES, true)) {
             throw new CrudException('Rôle invalide.');
         }
 
-        $user = new UserModel();
+        $user = new UtilisateurModel();
         $user->nom = $nom;
         $user->email = $email;
         $user->mot_de_passe = $mot_de_passe;

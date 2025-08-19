@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Middlewares;
+namespace App\Middleware;
 
 use App\Core\MiddlewareInterface;
 use App\Core\AuthManager;

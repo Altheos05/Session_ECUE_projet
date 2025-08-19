@@ -8,7 +8,7 @@ use App\Core\Request;
 use App\Core\AuthManager;
 use App\Core\CrudException;
 use App\Services\UserService;
-use App\Models\UserModel;
+use App\Models\UtilisateurModel;
 use JetBrains\PhpStorm\NoReturn;
 use PDO;
 
@@ -47,10 +47,10 @@ class AuthController extends BaseController
 
             // Génération des scopes basés sur le rôle et la demande
             $requestedScopes = !empty($scope) ? explode(' ', $scope) : [];
-            $userScopes = \App\Core\OAuth2Manager::getScopesForRole($user->role);
+            $userScopes = AuthManager::getScopesForRole($user->role);
             $grantedScopes = empty($requestedScopes) ? $userScopes : array_intersect($requestedScopes, $userScopes);
 
-            $tokenData = \App\Core\OAuth2Manager::generateTokenWithScopes($user->toArray(), $grantedScopes);
+            $tokenData = AuthManager::generateTokenWithScopes($user->toArray(), $grantedScopes);
 
             $this->jsonSuccess('Connexion réussie', $tokenData);
         } catch (CrudException $e) {
@@ -68,7 +68,7 @@ class AuthController extends BaseController
             return;
         }
 
-        $tokenData = \App\Core\OAuth2Manager::refreshToken($refreshToken);
+        $tokenData = AuthManager::refreshToken($refreshToken);
 
         if (!$tokenData) {
             $this->jsonError('Refresh token invalide ou expiré', [], 401);
@@ -145,7 +145,7 @@ class AuthController extends BaseController
                 return;
             }
 
-            $user = new UserModel();
+            $user = new UtilisateurModel();
             $user->fromArray([
                 'nom' => $nom,
                 'prenom' => $data['prenom'] ?? '',
@@ -163,10 +163,11 @@ class AuthController extends BaseController
                 $this->handleFileUploads($createdUser->id, $files);
             }
 
-            $token = AuthManager::generateToken($createdUser->toArray());
+            $userScopes = AuthManager::getScopesForRole($createdUser->role);
+            $tokenData = AuthManager::generateTokenWithScopes($createdUser->toArray(), $userScopes);
             $this->jsonSuccess(
                 'Inscription réussie',
-                ['token' => $token, 'user' => $createdUser->toArray()],
+                ['token' => $tokenData, 'user' => $createdUser->toPublicArray()],
                 201
             );
         } catch (CrudException $e) {
@@ -178,13 +179,13 @@ class AuthController extends BaseController
     }
 
     /**
-     * Traiter les fichiers uploadés lors de l'inscription
+     * Traiter les fichiers uploadés lors de l\'inscription
      */
     private function handleFileUploads(int $userId, array $files): void
     {
         $uploadDir = __DIR__ . '/../../storage/documents/';
         
-        // Créer le répertoire s'il n'existe pas
+        // Créer le répertoire s\'il n\'existe pas
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
@@ -246,8 +247,7 @@ class AuthController extends BaseController
                 default => $type
             };
 
-            $sql = "INSERT INTO documents_utilisateur (utilisateur_id, type_document, nom_fichier, chemin_fichier, taille_fichier, statut_verification) 
-                    VALUES (:user_id, :type, :filename, :filepath, :filesize, 'en_attente')";
+            $sql = "INSERT INTO documents_utilisateur (utilisateur_id, type_document, nom_fichier, chemin_fichier, taille_fichier, statut_verification) \n                    VALUES (:user_id, :type, :filename, :filepath, :filesize, 'en_attente')";
             
             $filePath = 'storage/documents/' . $fileName;
             $fileSize = filesize(__DIR__ . '/../../storage/documents/' . $fileName);
