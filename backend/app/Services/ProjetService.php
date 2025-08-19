@@ -16,6 +16,5 @@ class ProjetService extends BaseCrudService
 
     protected function defineRelations(): void
     {
-        // TODO: Implement defineRelations() method.
     }
 }

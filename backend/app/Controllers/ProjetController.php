@@ -50,23 +50,43 @@ class ProjetController extends BaseController
             $this->jsonSuccess("Projet créé", ['projet' => $projet->toArray()], 201);
         } catch (CrudException $e) {
             $this->jsonError($e->getMessage(), [], 400);
+        } catch (\Exception $e) {
+            $this->jsonError("Erreur interne du serveur", [], 500);
         }
     }
 
     public function update(): void
     {
+        error_log("ProjetController@update: method called");
         try {
             $id = Request::get("id");
             if (!$id) {
                 $this->jsonError("ID manquant", [], 400);
             }
+            error_log("ProjetController@update: project ID: " . $id);
+
             $data = Request::all();
-            $projet = new ProjetModel();
-            $projet->fromArray($data);
-            $updatedProjet = $this->service->update((int) $id, $projet);
+            error_log("ProjetController@update: request data: " . json_encode($data));
+
+            $existingProjet = $this->service->read((int) $id);
+            if (!$existingProjet) {
+                $this->jsonError("Projet introuvable", [], 404);
+                return;
+            }
+
+            $existingProjet->fromArray($data);
+            
+            error_log("ProjetController@update: calling update service method");
+            $updatedProjet = $this->service->update((int) $id, $existingProjet);
+            error_log("ProjetController@update: project updated with id: " . $updatedProjet->getId());
+
             $this->jsonSuccess("Projet mis à jour", ['projet' => $updatedProjet->toArray()]);
         } catch (CrudException $e) {
+            error_log("ProjetController@update: CrudException: " . $e->getMessage());
             $this->jsonError($e->getMessage(), [], 400);
+        } catch (\Exception $e) {
+            error_log("ProjetController@update: Exception: " . $e->getMessage());
+            $this->jsonError("Erreur interne du serveur", [], 500);
         }
     }
 

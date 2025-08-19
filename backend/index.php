@@ -65,7 +65,7 @@ $container->bind(ProjetService::class, fn($c) => new ProjetService($c->get(PDO::
 // Configuration des contrôleurs
 $container->bind(AuthController::class, fn($c) => new AuthController($c->get(UserService::class), $c->get(PDO::class)));
 $container->bind(UserController::class, fn($c) => new UserController($c->get(UserService::class)));
-$container->bind(ProjetController::class, fn($c) => new ProjetController($c->get(ProjetController::class)));
+$container->bind(ProjetController::class, fn($c) => new ProjetController($c->get(ProjetService::class)));
 
 // Configuration des middlewares
 $container->bind(AuthMiddleware::class, fn() => new AuthMiddleware());

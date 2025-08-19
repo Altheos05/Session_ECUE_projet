@@ -3,7 +3,7 @@ global $router;
 
 use App\Controllers\AuthController;
 use App\Controllers\UserController;
-use App\Controllers\HealthController;
+use App\Controllers\ProjetController;
 
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;

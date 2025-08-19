@@ -90,7 +90,7 @@ class UtilisateurModel extends BaseModel
 
     protected function defineRelations(): void
     {
-        // Les relations seront définies ici lorsque les autres modèles seront créés.
+        $this->setRelation('projets', new Relation(ProjetModel::class, 'utilisateur_id', Relation::HAS_MANY));
     }
 
     public function validate(array $data): void
