@@ -205,6 +205,20 @@ abstract class BaseCrudService
     }
 
     /**
+     * Supprime une entité.
+     * @param int|string $id
+     * @return bool
+     * @throws CrudException
+     */
+    public function delete(int|string $id): bool
+    {
+        $sql = "DELETE FROM {$this->table} WHERE {$this->primaryKey} = :id";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(":id", $id, $this->getPdoType($id));
+        return $stmt->execute();
+    }
+
+    /**
      * Liste toutes les entités avec leurs relations.
      * @param int $limit Nombre d'entités à récupérer
      * @param int $offset Offset de la pagination

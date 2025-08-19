@@ -1,98 +1,77 @@
 <?php
+declare(strict_types=1);
+
 namespace App\Middleware;
 
-use App\Core\Database;
-use PDO;
+use App\Core\Response;
+use App\Core\AuthManager;
 
 class RateLimitMiddleware
 {
-    private PDO $pdo;
-    private int $maxRequests = 100; // 100 requêtes par minute
-    private int $windowMinutes = 1;
-
-    public function __construct()
-    {
-        $this->pdo = Database::getConnection();
-    }
+    private const RATE_LIMIT = 100; // requests per minute
+    private const WINDOW_SIZE = 60; // seconds
 
     public function handle(): bool
     {
-        $identifier = $this->getIdentifier();
+        $user = AuthManager::user();
+        $identifier = $user ? $user['id'] : $_SERVER['REMOTE_ADDR'];
         
-        // Nettoyer les anciens enregistrements
-        $this->cleanup();
+        $key = "rate_limit:$identifier";
+        $current = $this->getRequestCount($key);
         
-        // Vérifier le rate limit
-        if (!$this->checkRateLimit($identifier)) {
-            http_response_code(429);
-            header('Content-Type: application/json');
-            header('X-RateLimit-Limit: ' . $this->maxRequests);
-            header('X-RateLimit-Remaining: 0');
-            header('X-RateLimit-Reset: ' . (time() + ($this->windowMinutes * 60)));
-            
-            echo json_encode([
-                'error' => 'rate_limit_exceeded',
-                'message' => 'Trop de requêtes. Limite: ' . $this->maxRequests . ' par minute.',
-                'retry_after' => $this->windowMinutes * 60
+        if ($current >= self::RATE_LIMIT) {
+            Response::json([
+                'status' => 'error',
+                'message' => 'Limite de requêtes dépassée',
+                'retry_after' => self::WINDOW_SIZE
+            ], 429, [
+                'X-RateLimit-Limit' => self::RATE_LIMIT,
+                'X-RateLimit-Remaining' => 0,
+                'X-RateLimit-Reset' => time() + self::WINDOW_SIZE,
+                'Retry-After' => self::WINDOW_SIZE
             ]);
-            
             return false;
         }
+
+        $this->incrementRequestCount($key);
+        
+        // Ajouter les headers de rate limiting
+        header('X-RateLimit-Limit: ' . self::RATE_LIMIT);
+        header('X-RateLimit-Remaining: ' . (self::RATE_LIMIT - $current - 1));
+        header('X-RateLimit-Reset: ' . (time() + self::WINDOW_SIZE));
         
         return true;
     }
-    
-    private function getIdentifier(): string
+
+    private function getRequestCount(string $key): int
     {
-        // Utiliser l'IP + User-Agent pour identifier l'utilisateur
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        // Implémentation simple avec fichiers (à remplacer par Redis en production)
+        $file = sys_get_temp_dir() . "/rate_limit_$key.txt";
         
-        return hash('sha256', $ip . '|' . $userAgent);
-    }
-    
-    private function checkRateLimit(string $identifier): bool
-    {
-        $windowStart = date('Y-m-d H:i:s', time() - ($this->windowMinutes * 60));
+        if (!file_exists($file)) {
+            return 0;
+        }
+
+        $data = json_decode(file_get_contents($file), true);
         
-        try {
-            // Compter les requêtes dans la fenêtre de temps
-            $stmt = $this->pdo->prepare("
-                SELECT request_count 
-                FROM rate_limits 
-                WHERE identifier = ? AND window_start > ?
-            ");
-            $stmt->execute([$identifier, $windowStart]);
-            $result = $stmt->fetch();
-            
-            if ($result && $result['request_count'] >= $this->maxRequests) {
-                return false;
-            }
-            
-            // Incrémenter ou créer l'enregistrement
-            $this->pdo->prepare("
-                INSERT INTO rate_limits (identifier, request_count, window_start, expires_at)
-                VALUES (?, 1, NOW(), DATE_ADD(NOW(), INTERVAL ? MINUTE))
-                ON DUPLICATE KEY UPDATE 
-                    request_count = request_count + 1,
-                    expires_at = DATE_ADD(NOW(), INTERVAL ? MINUTE)
-            ")->execute([$identifier, $this->windowMinutes, $this->windowMinutes]);
-            
-            return true;
-            
-        } catch (\Exception $e) {
-            // En cas d'erreur DB, autoriser la requête
-            error_log("Rate limit error: " . $e->getMessage());
-            return true;
+        if (!$data || $data['expires'] < time()) {
+            unlink($file);
+            return 0;
         }
+
+        return $data['count'];
     }
-    
-    private function cleanup(): void
+
+    private function incrementRequestCount(string $key): void
     {
-        try {
-            $this->pdo->exec("DELETE FROM rate_limits WHERE expires_at < NOW()");
-        } catch (\Exception $e) {
-            error_log("Rate limit cleanup error: " . $e->getMessage());
-        }
+        $file = sys_get_temp_dir() . "/rate_limit_$key.txt";
+        $current = $this->getRequestCount($key);
+        
+        $data = [
+            'count' => $current + 1,
+            'expires' => time() + self::WINDOW_SIZE
+        ];
+
+        file_put_contents($file, json_encode($data));
     }
 }

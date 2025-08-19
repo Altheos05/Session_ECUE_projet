@@ -7,7 +7,7 @@ use App\Core\BaseController;
 use App\Core\Request;
 use App\Core\CrudException;
 use App\Services\UserService;
-use App\Models\UserModel;
+use App\Models\UtilisateurModel;
 
 class UserController extends BaseController
 {
@@ -67,7 +67,7 @@ class UserController extends BaseController
     {
         try {
             $data = Request::all();
-            $user = new UserModel();
+            $user = new UtilisateurModel();
             $user->fromArray($data);
 
             $user = $this->service->create($user);
@@ -96,7 +96,7 @@ class UserController extends BaseController
             }
 
             $data = Request::all();
-            $user = new UserModel();
+            $user = new UtilisateurModel();
             $user->fromArray($data);
 
             $updatedUser = $this->service->update((int) $id, $user);
@@ -123,7 +123,7 @@ class UserController extends BaseController
                 $this->jsonError("ID manquant", [], 400);
             }
 
-            $success = $this->service->softDelete((int) $id);
+            $success = $this->service->delete((int) $id);
             if ($success) {
                 $this->jsonSuccess("Utilisateur supprimé");
             } else {
@@ -210,11 +210,24 @@ class UserController extends BaseController
             }
 
             $nom = $data['nom'];
+            $prenom = $data['prenom'] ?? 'Admin';
+            $telephone = $data['telephone'] ?? '+225 00 00 00 00';
             $email = $data['email'];
             $mot_de_passe = $data['mot_de_passe'];
-            $role = 'admin'; // For admin creation route
-            $user = $this->service->createUser($nom, $email, $mot_de_passe, $role);
-            $this->jsonSuccess('User created successfully', ['user' => $user], 201);
+            $role = 'administrateur'; // For admin creation route
+            
+            // Créer utilisateur avec tous les champs requis
+            $user = new UtilisateurModel();
+            $user->nom = $nom;
+            $user->prenom = $prenom;
+            $user->email = $email;
+            $user->mot_de_passe = $mot_de_passe;
+            $user->telephone = $telephone;
+            $user->role = $role;
+            $user->statut = 'actif'; // Admin directement actif
+            
+            $createdUser = $this->service->create($user);
+            $this->jsonSuccess('User created successfully', ['user' => $createdUser->toArray()], 201);
         } catch (\Exception $e) {
             $this->jsonError($e->getMessage(), [], 500);
         }

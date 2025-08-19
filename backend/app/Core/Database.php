@@ -15,17 +15,17 @@ class Database
         if (self::$instance === null) {
             $config = require __DIR__ . "/../../config/database.php";
 
-            $dsn = "mysql:host={$config["host"]};port={$config["port"]};dbname={$config["dbname"]};charset=utf8mb4;sslmode=REQUIRED";
+            $dsn = "mysql:host={$config["host"]};port={$config["port"]};dbname={$config["dbname"]};charset=utf8mb4";
 
             $options = [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ];
 
-            // Configuration SSL obligatoire pour TiDB Cloud
-            $options[PDO::MYSQL_ATTR_SSL_CA] = __DIR__ . '/../../isrgrootx1.pem';
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
-            $options[PDO::MYSQL_ATTR_SSL_CIPHER] = 'ECDHE-RSA-AES128-GCM-SHA256';
+            // Configuration SSL désactivée pour MariaDB local
+            // $options[PDO::MYSQL_ATTR_SSL_CA] = __DIR__ . '/../../isrgrootx1.pem';
+            // $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            // $options[PDO::MYSQL_ATTR_SSL_CIPHER] = 'ECDHE-RSA-AES128-GCM-SHA256';
 
             try {
                 self::$instance = new PDO(
